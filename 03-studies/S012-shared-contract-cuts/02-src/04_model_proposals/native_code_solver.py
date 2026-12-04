@@ -1,6 +1,7 @@
 """Run the established proof-edit dialogue on the frontier of a native crate search."""
 from time import monotonic
 from types import SimpleNamespace
+import re
 
 import prefetched_contract_dialogue as dialogue
 from checked_sketch import obligations, usable_sketches
@@ -10,6 +11,23 @@ from study_runtime import model_api
 def final_candidate_prompt(prompt):
     return prompt + ("\nThis is the final request. Use the contracts already shown and submit "
                      "one complete candidate in a body fence now for Verus to check.")
+
+
+def candidate_fence(answer):
+    fence = re.fullmatch(r"\s*```(rust|verus|text|json)[ \t]*\r?\n(.*?)\r?\n[ \t]*```\s*",answer,re.S)
+    if not fence or "```" in fence[2]:
+        return answer
+    content = fence[2].strip()
+    if fence[1]=="json":
+        return "```edits\n"+content+"\n```"
+    if content.startswith("<body>") and content.endswith("</body>"):
+        content=content[len("<body>"):-len("</body>")].strip()
+    block=re.fullmatch(r"(?:by\s*)?\{(.*)\}",content,re.S)
+    if block:
+        content=block[1].strip()
+    elif fence[1]=="text":
+        return answer
+    return "```body\n"+content+"\n```"
 
 
 def complete(repository, target, sketches, check_body, *, model, deadline, max_calls=8,
@@ -44,6 +62,8 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
         task.last_submission = final
         prompt = task.prompt(body, "", diagnostics, reads, history).replace("Verus 2025.11", "Verus")
         prompt += "\nEdit only the target body. Preserve the declared signature, measure and executable statements."
+        if not body.strip():
+            prompt += "\nThe target body is empty. Put proof statements directly in a body fence."
         if final:
             if stalled>=2:
                 prompt += "\nThe same verifier obligations remain. Try a different derivation using the available contracts."
@@ -81,7 +101,7 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
             row["obligation"] = task.residual
         if row["model"] != model or row["status"] not in ("completed","incomplete"):
             raise RuntimeError(f"Unexpected response model or status: {row['model']}, {row['status']}")
-        queries, choices = task.parse(row["answer"], body, "")
+        queries, choices = task.parse(candidate_fence(row["answer"]), body, "")
         reports = []
         advanced = False
         for fragment, measure in choices:
@@ -121,7 +141,7 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
         new_read = queries and bool(set(reads.split("\n\n")) - set(previous_reads.split("\n\n")))
         if advanced or new_read:
             stalled = 0
-        elif reports or stalled:
+        else:
             stalled += 1
         following = task.edit_next or bool(task.residual)
         task.observe_reads(queries, reports, previous_reads, reads)
