@@ -96,37 +96,6 @@ class Interfaces:
 GUIDE="""Complete the current target under its unchanged contracts in Verus 2025.11. The program supplies the target scope, matching repository interfaces, and the native checker. You can ask for more interfaces by exact name or concept using a read fence (one query per line). Only declarations in this masked problem are available. Use existing proof contracts, especially for transitions or induction. Make the smallest needed proof edits. Retain executable behavior. No assumptions, trust annotations or proof_from_false. Supply a JSON object in an edits fence: {"edits":[{"old":"unique body substring","new":["replacement1","optional replacement2"]}]}. Bound the search by giving one or two alternatives per changed site. The program enumerates combinations. For coupled changes you may use a body fence containing the target body contents excluding the two outer braces. A measure fence optionally supplies the function decreases expression. For loops write invariants/decreases before their opening brace. Distinguish a type's spec functions from its executable methods. Use local ghost bindings outside a proof block when later statements need them. For a proof fn returning a value, end with that value. Do not change signatures or executable code. Return only the needed fenced sections."""
 
 
-def edit_bodies(body, entries):
-    """Enumerate up to six consistent placements against one immutable input body."""
-    domains = []
-    for edit in entries:
-        old, values = edit["old"], edit["new"]
-        if isinstance(values,str):
-            values = [values]
-        if not isinstance(old,str) or not old or not isinstance(values,list) or not values or not all(isinstance(v,str) for v in values):
-            return
-        spans = [m.span() for m in re.finditer(re.escape(old),body)]
-        if not spans:
-            return
-        groups = [[span] for span in spans[:5]]
-        if len(spans)>1:
-            groups.insert(0,spans)
-        domains.append([[(i,j,v) for i,j in group] for group in groups for v in values[:2]])
-    emitted = set()
-    for selection in islice(product(*domains),128):
-        patches = sorted(p for group in selection for p in group)
-        if any(left[1]>right[0] for left,right in zip(patches,patches[1:])):
-            continue
-        out = body
-        for i,j,replacement in reversed(patches):
-            out = out[:i]+replacement+out[j:]
-        if out not in emitted:
-            yield out
-            emitted.add(out)
-            if len(emitted)==6:
-                return
-
-
 class Task:
     def __init__(self,view):
         self.view=view
@@ -167,7 +136,23 @@ class Task:
                 entries=json.loads(sec["edits"])["edits"]
                 if not isinstance(entries,list) or not 1<=len(entries)<=20:
                     raise ValueError
-                choices.extend(edit_bodies(body,entries))
+                patches=[]
+                for edit in entries:
+                    old,values=edit["old"],edit["new"]
+                    if isinstance(values,str):
+                        values=[values]
+                    if not isinstance(old,str) or not old or body.count(old)!=1 or not isinstance(values,list) or not values or not all(isinstance(x,str) for x in values):
+                        raise ValueError
+                    p=body.index(old)
+                    patches.append((p,p+len(old),values[:2]))
+                patches.sort()
+                if any(b>c for (_,b,_),(c,_,_) in zip(patches,patches[1:])):
+                    raise ValueError
+                for vals in islice(product(*(domain for _,_,domain in patches)),6):
+                    out=body
+                    for (l,h,_),v in reversed(list(zip(patches,vals))):
+                        out=out[:l]+v+out[h:]
+                    choices.append(out)
             except (ValueError,KeyError,TypeError):
                 pass
         return queries,[(s,measure) for s in dict.fromkeys(choices) if len(s)<80000 and
