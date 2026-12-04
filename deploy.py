@@ -90,6 +90,12 @@ def assets():
 
 
 def api():
+    local=WORKSPACE/".research-local/provider.json"
+    if local.is_file():
+        data=json.loads(local.read_text(encoding="utf8"))
+        if not data["base"].startswith("https://") or not data["key"]:
+            raise RuntimeError("Invalid local research provider configuration")
+        return json.dumps(dict(base=data["base"].rstrip("/"),key=data["key"])).encode()
     cfg=Path(os.environ.get("CODEX_HOME",Path.home()/".codex"))
     config=tomllib.loads((cfg/"config.toml").read_text(encoding="utf8"))
     provider=config["model_providers"][config["model_provider"]]
