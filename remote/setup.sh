@@ -1,13 +1,28 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Setup failed at line $LINENO (exit $rc): $BASH_COMMAND" >&2' ERR
 root=$(cd "$(dirname "$0")/.." && pwd)
-data=${CEL_RUNTIME:?}
+data=${CEL_ENVIRONMENT:-${CEL_RUNTIME:?}}
 cd "$data"
 export HOME="$data/home" CARGO_HOME="$data/cargo" RUSTUP_HOME="$data/rustup" UV_CACHE_DIR="$data/uv-cache" UV_PYTHON_INSTALL_DIR="$data/python" XDG_CACHE_HOME="$data/cache" CARGO_BUILD_JOBS=4
 mkdir -p "$HOME" "$data/bin" "$XDG_CACHE_HOME" "$data/tmp"
 export PATH="$data/bin:$CARGO_HOME/bin:$PATH"
 export TMPDIR="$data/tmp" CARGO_NET_GIT_FETCH_WITH_CLI=true GIT_TERMINAL_PROMPT=0
 [ "$(uname -sm)" = 'Linux x86_64' ] || { echo "This run needs Linux x86_64"; exit 1; }
+download() {
+    local url="$1" output="$2" rc delay
+    for delay in 2 5 0; do
+        if curl -fLsS --connect-timeout 15 --retry 2 "$url" -o "$output.part"; then
+            mv "$output.part" "$output"
+            return 0
+        else
+            rc=$?
+        fi
+        case $rc in 5|6|7|18|28|35|52|55|56) ;; *) return "$rc";; esac
+        if [ "$delay" = 0 ]; then return "$rc"; fi
+        sleep "$delay"
+    done
+}
 checkout() {
     local url="$1" dest="$2" rev="$3"
     if [ ! -d "$dest/.git" ]; then git init -q "$dest"; git -C "$dest" remote add origin "$url"; fi
@@ -25,14 +40,14 @@ for patch in "$root/04-baseline/kverus/patches/"{task-local-verus-diagnostics,bo
     if ! git -C KVerus apply --reverse --check "$patch" 2>/dev/null; then git -C KVerus apply "$patch"; fi
 done
 if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
-    curl -fsSL --retry 3 https://sh.rustup.rs -o rustup-init.sh
+    download https://sh.rustup.rs rustup-init.sh
     sh rustup-init.sh -y --no-modify-path --default-toolchain none
 fi
 rustup toolchain install 1.95.0 --profile minimal --component rust-src
 rustup toolchain install 1.91.0 --profile minimal --component rustc-dev --component llvm-tools --component rust-src --component rustfmt
 rustup default 1.95.0
 if [ ! -x "$data/bin/uv" ]; then
-    curl -fsSL --retry 3 https://astral.sh/uv/install.sh -o uv-install.sh
+    download https://astral.sh/uv/install.sh uv-install.sh
     UV_UNMANAGED_INSTALL="$data/bin" sh uv-install.sh
 fi
 uv python install 3.12
@@ -78,7 +93,7 @@ CC="$python_cc" LDSHARED="$python_cc -shared" uv pip install --python "$py" "$pr
 "$py" -c 'from tree_sitter import Language, Parser; import tree_sitter_verus; assert Parser(Language(tree_sitter_verus.language())).parse(b"fn f() {}").root_node.child_count'
 if [ ! -x verus-x86-linux/verus ]; then
     url=https://github.com/verus-lang/verus/releases/download/release/0.2026.05.17.e479cce/verus-0.2026.05.17.e479cce-x86-linux.zip
-    curl -fL --retry 3 "$url" -o math-verus.zip
+    download "$url" math-verus.zip
     unzip -oq math-verus.zip
 fi
 if git apply --directory=verus-x86-linux --check "$root/04-baseline/kverus/patches/verus-release-cargo-metadata.patch" 2>/dev/null; then

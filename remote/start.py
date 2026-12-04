@@ -1,4 +1,6 @@
 """Start the Linux batch once, under the specified working directory."""
+from environment import prepare
+
 import fcntl
 import json
 import os
@@ -53,24 +55,9 @@ def run(mode,fd):
         print(time.strftime("%F %T"),"Starting",mode,ROOT,flush=True)
         (DATA/"pid").write_text(str(os.getpid()))
         state("setup",mode=mode)
-        env=dict(os.environ,CEL_RUNTIME=str(DATA),HOME=str(DATA/"home"),TMPDIR=str(DATA/"tmp"),
-                 CARGO_HOME=str(DATA/"cargo"),RUSTUP_HOME=str(DATA/"rustup"),PYTHONDONTWRITEBYTECODE="1",
-                 NLTK_DATA=str(DATA/"assets/nltk_data"),XDG_CACHE_HOME=str(DATA/"cache"),
-                 ANONYMIZED_TELEMETRY="False",TOKENIZERS_PARALLELISM="false",
-                 TIKTOKEN_CACHE_DIR=str(DATA/"cache/tiktoken"),RAYON_NUM_THREADS="2",
-                 PATH=os.pathsep.join(map(str,[DATA/"venv/bin",DATA/"bin",DATA/"cargo/bin",os.environ["PATH"]])))
-        for d in ("home","tmp","cache","assets"):
-            (DATA/d).mkdir(exist_ok=True)
-        setup_env={k:v for k,v in env.items() if k not in ("CEL_API_BASE","CEL_API_KEY")}
-        if not (DATA/"assets/.ready").exists():
-            subprocess.run(["tar","-xzf",str(ROOT.parent/"assets.tar.gz"),"-C",str(DATA/"assets")],
-                           check=True,env=setup_env,pass_fds=(fd,))
-            (DATA/"assets/.ready").touch()
-        if not (DATA/"setup.ready").exists():
-            subprocess.run(["bash",str(ROOT/"remote/setup.sh")],cwd=DATA,check=True,env=setup_env,pass_fds=(fd,))
-            (DATA/"setup.ready").touch()
+        base,env=prepare(ROOT,DATA,fd)
         state("batch",mode=mode)
-        subprocess.run([DATA/"venv/bin/python",ROOT/"remote/batch.py",mode],cwd=DATA,check=True,env=env,pass_fds=(fd,))
+        subprocess.run([base/"venv/bin/python",ROOT/"remote/batch.py",mode],cwd=DATA,check=True,env=env,pass_fds=(fd,))
         state("finished",mode=mode)
     except Exception as exc:
         state("stopped",mode=mode,error=f"{exc}; see {DATA}/batch.log")

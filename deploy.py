@@ -161,9 +161,9 @@ def main():
             if not pushed:
                 raise SystemExit("GitHub push failed. Check Git credentials and retry --push-only.")
             return
-    archive=assets()
-    print(f"Prepared {rev[:12]}, shared assets {archive.stat().st_size/2**20:.1f} MiB.",flush=True)
     if args.prepare:
+        archive=assets()
+        print(f"Prepared {rev[:12]}, shared assets {archive.stat().st_size/2**20:.1f} MiB.",flush=True)
         return
     credentials=api()
     dest=f"{REMOTE}/runs/{rev[:12]}"
@@ -178,9 +178,16 @@ def main():
             transport([*SCP,str(bundle),f"{HOST}:{dest}/project.bundle"],check=True)
             remote(f"cd {dest} && (test -d project/.git || git clone --branch main project.bundle project) && git -C project fetch ./../project.bundle main && git -C project checkout --detach {rev}",check=True)
     remote(f'test "$(git -C {dest}/project rev-parse HEAD)" = {rev}',check=True)
-    if remote(f"test -s {dest}/assets.tar.gz",capture_output=True).returncode:
-        transport([*SCP,str(archive),f"{HOST}:{dest}/assets.tar.gz.partial"],check=True)
-        remote(f"test -s {dest}/assets.tar.gz || mv {dest}/assets.tar.gz.partial {dest}/assets.tar.gz",check=True)
+    probe=remote(f"python3 {dest}/project/remote/environment.py",capture_output=True)
+    if probe.returncode not in (0,3):
+        raise SystemExit("Shared environment lookup failed: "+probe.stderr.decode(errors="replace"))
+    if probe.returncode==3:
+        archive=assets()
+        shared=f"{REMOTE}/shared"
+        remote(f"umask 077; mkdir -p {shared}",check=True)
+        temp=f"{shared}/assets-{uuid.uuid4().hex}.partial"
+        transport([*SCP,str(archive),f"{HOST}:{temp}"],check=True)
+        remote(f"mv {temp} {shared}/assets-v1.tar.gz",check=True)
     if (CACHE/"active-run.txt").is_file() and destination()!=dest:
         remote(f"python3 - {destination()}/project",input=(ROOT/"remote/stop.py").read_bytes(),check=True)
     (CACHE/"active-run.txt").write_text(rev[:12])

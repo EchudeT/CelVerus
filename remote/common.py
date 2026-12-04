@@ -11,7 +11,7 @@ from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT/"03-studies/S012-shared-contract-cuts"
-DATA = Path(os.environ.get("CEL_RUNTIME", ROOT/"runtime")).resolve()
+DATA = Path(os.environ.get("CEL_ENVIRONMENT", os.environ.get("CEL_RUNTIME", ROOT/"runtime"))).resolve()
 sys.path[:0] = [str(STUDY/"03-experiments"), *[str(p) for p in (STUDY/"02-src").iterdir() if p.is_dir()]]
 MODEL = "gpt-6.1-terra"
 CAP = 100000

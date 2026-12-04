@@ -10,8 +10,8 @@ import sys
 import time
 from urllib.request import urlopen
 
-from common import DATA, ROOT, SEC, paths, verify, write
-from report import ARMS, failures, panels, print_errors, progress, read, retryable
+from common import DATA as ENV, ROOT, SEC, paths, verify, write
+from report import DATA, ARMS, failures, panels, print_errors, progress, read, retryable
 
 
 @contextmanager
@@ -23,7 +23,7 @@ def embedding():
     env.pop("CEL_API_KEY",None)
     with (DATA/"embedding.log").open("ab") as log:
         p=subprocess.Popen([sys.executable,ROOT/"04-baseline/kverus/embedding_service.py",
-                            "--port",str(port),"--model-dir",DATA/"assets/nomic"],env=env,stdout=log,stderr=log)
+                            "--port",str(port),"--model-dir",ENV/"assets/nomic"],env=env,stdout=log,stderr=log)
         try:
             for _ in range(120):
                 if p.poll() is not None:
@@ -183,8 +183,6 @@ def lock_fds():
 
 
 def main(mode):
-    shared=DATA/"assets/shared"
-    write(shared/"comprehender/lemmas/documents.json",[str(shared/"preprocessor/info.json")])
     roster=panels()
     for b in roster:
         base,_=paths(b)

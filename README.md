@@ -16,7 +16,7 @@ On the Windows research workstation, run the following in the PowerShell session
 python "D:\科研工作区\CelVerus\deploy.py"
 ```
 
-The launcher tries a normal push to the configured GitHub origin. It uses a Git bundle for the same commit when the server cannot clone from GitHub or the local push fails. Both cases use the same separate transfer of the Nomic weights and vstd index. Only the current provider URL and API token travel through SSH stdin to the detached runner. The SSH key stays on the workstation. The launcher prints the absolute log path. All remote data live under the specified CodeVerify directory. The setup requires Linux x86-64 with git, Python 3, a C/C++ build toolchain, curl and unzip, and network access to the pinned sources, dependency registries and API provider.
+The launcher tries a normal push to the configured GitHub origin. It uses a Git bundle for the same commit when the server cannot clone from GitHub or the local push fails. Releases share the Nomic weights and vstd index. The current provider URL and API token travel through SSH stdin to the detached runner. The SSH key stays on the workstation. The launcher prints the absolute log path. All remote data live under the specified CodeVerify directory. The first installation requires Linux x86-64 with git, Python 3, a C/C++ build toolchain, curl and unzip, and network access to the pinned sources and dependency registries. Experiments require access to the API provider.
 
 [Target panels](panels) · [Batch entry point](remote/batch.py) · [Proof generation and replay](remote/worker.py) · [Source modules](03-studies/S012-shared-contract-cuts/02-src)
 
@@ -35,7 +35,8 @@ The launcher tries a normal push to the configured GitHub origin. It uses a Git 
 | `python progress.py --errors` | 查看异常的方法、题号、原因、日志位置及剩余预算是否允许续跑。 |
 | `python resume.py` | 完成待运行任务，并在各题剩余预算内重试异常或中断的任务。 |
 | `python resume.py --failed-only` | 只补跑异常或中断的方法与题目组合。 |
+| `python resume.py --run ffec963bb386 --repair-environment` | 给该批次安装共享环境启动器，并按已记录的进度和预算续跑。 |
 
-新提交使用独立运行目录。切换版本时，部署器在启动新队列前停止上一次部署的队列。新版本的成绩和费用从零开始统计。
+各版本共用 `/data1/jfeng/CodeVerify/shared/environment` 下的一套 Python、Rust、Verus、基线和索引。首次迁移优先采用已经完成安装的旧 runtime，通过符号链接保留虚拟环境原有的绝对路径。请保留该链接指向的目录。新机器只在首次启动时安装依赖。各版本的实验代码、回执、日志和费用保存在各自的运行目录。切换版本时，部署器在启动新队列前停止上一次部署的队列。
 
 单题异常会落盘，队列继续下一项。整批结束时，异常汇总写入该次运行的 `runtime/failed-tasks.json`。每次尝试的日志、时间和用量回执独立保存在任务目录下，续跑时累计核算。正常结束但未证出、达到时间或费用上限的任务保留原成绩。首次依赖安装及原仓预检的错误记录在 `runtime/batch.log`。启动时的锁防止对同一批次重复发起任务。
