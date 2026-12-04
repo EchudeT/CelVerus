@@ -66,6 +66,8 @@ def kverus(task,bench,crate,src,meter):
         return (a["text"],u["input_tokens"],u["output_tokens"]) if return_tokens else a["text"]
     OpenAIClient.query_with_messages=query
     home=Path.cwd()
+    boundary=run_path(str(ROOT/"04-baseline/kverus/source_boundary.py"))
+    boundary["install_source_boundary"]([home],home/"blocked-writes.jsonl")
     bundle=paths(bench)[1]
     import tomlkit
     cfg=dict(comprehender=dict(embedding_llm="embedding_llm",retrieve_top_k=10),
@@ -116,7 +118,7 @@ def verusage(task,bench,crate,src,meter):
         tmp=next(Path(arg) for arg in cmd[1:] if arg and Path(arg).is_file())
         candidate=tmp.read_bytes()
         try:
-            body=changed_body(candidate,task)
+            body=changed_body(candidate,task,baseline)
         except ValueError:
             body=None
         if body is None:
@@ -148,7 +150,7 @@ def verusage(task,bench,crate,src,meter):
     write(config,dict(aoai_debug_model=MODEL,aoai_generation_model=MODEL,max_token=8000,
                       verus_path=str(paths(bench)[1]/"verus"),debug_max_attempt=3,debug_temp=1))
     sys.argv=["main.py","--config",str(config),"--mode","agent","--input",str(src),"--output",str(home/"candidate.rs"),
-              "--outdir",str(home),"--repair","20"]
+              "--outdir",str(home),"--repair","20","--func_name",task["name"]]
     try:
         main.main()
     except SystemExit as exc:
@@ -206,12 +208,12 @@ def job(arm,bench,index,home):
             ours(task,bench,crate,masked,submit,meter,time.monotonic()+1800)
         elif arm=="kverus":
             kverus(task,bench,crate,src,meter)
-            submit(changed_body(src.read_bytes(),task))
+            submit(changed_body(src.read_bytes(),task,masked))
         else:
             verusage(task,bench,crate,src,meter)
             cand=home/"candidate.rs"
             if cand.exists():
-                submit(changed_body(cand.read_bytes(),task))
+                submit(changed_body(cand.read_bytes(),task,masked))
     except CapReached:
         return "budget"
     return "finished"

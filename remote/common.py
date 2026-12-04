@@ -57,13 +57,30 @@ def locate(raw, task, *, shifted=False):
     return body
 
 
-def changed_body(raw, task):
+def changed_body(raw, task, reference=None):
     from contract_repair_dialogue import FORBIDDEN
-    body = locate(raw, task, shifted=True)
+    from path_induction import rep
+    if reference is None:
+        body = locate(raw, task, shifted=True)
+    else:
+        parser=rep.syntax()
+        def named(data):
+            return [fn for fn in rep.walk(parser.parse(data).root_node) if fn.type=="function_item"
+                    and fn.child_by_field_name("name").text.decode()==task["name"]]
+        originals=named(reference)
+        revised=named(raw)
+        pos=next((i for i,fn in enumerate(originals) if fn.start_point.row+1==task["line"]),None)
+        if pos is None or len(originals)!=len(revised):
+            return None
+        def header(fn):
+            body=fn.child_by_field_name("body")
+            return rep.tokens(parser,fn.text[:body.start_byte-fn.start_byte]) if body else None
+        if header(originals[pos])!=header(revised[pos]):
+            return None
+        body=revised[pos].child_by_field_name("body")
     if FORBIDDEN.search(body.text.decode()):
         return None
     # Reject nested trust escapes even if Rust tokenizes whitespace around macros.
-    from path_induction import rep
     tokens = b" ".join(rep.tokens(rep.syntax(),body.text)).decode()
     if FORBIDDEN.search(tokens) or re.search(r"\b(?:include(?:_str|_bytes)?|macro_rules)\s*!",tokens):
         return None
