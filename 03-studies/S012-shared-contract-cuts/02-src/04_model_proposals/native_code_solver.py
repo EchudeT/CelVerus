@@ -3,7 +3,7 @@ from time import monotonic
 from types import SimpleNamespace
 
 import prefetched_contract_dialogue as dialogue
-from checked_sketch import usable_sketches
+from checked_sketch import obligations, usable_sketches
 from study_runtime import model_api
 
 
@@ -20,9 +20,10 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
     task = dialogue.Task(view)
     body = task.initial
     diagnostics = "The masked proof does not establish the target contract."
+    if prefer_checked:
+        sketches = usable_sketches(sketches)
     if sketches:
-        ranked = usable_sketches(sketches) if prefer_checked else []
-        draft, verdict = ranked[0] if ranked else min(sketches, key=lambda pair: (
+        draft, verdict = sketches[0] if prefer_checked else min(sketches, key=lambda pair: (
             any("recursive" in msg for msg in pair[1]["errors"]), pair[0].get("residuals", 99),
             len(pair[0]["body"])))
         body = draft["body"].strip()[1:-1].strip()
@@ -31,19 +32,22 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
         record_seed(draft["body"] if sketches else "{"+body+"}")
     api = model_api() if api_client is None else api_client
     rounds, reads, history = [], "", ""
-    requested_local_edit = False
+    checked = {}
+    seen_diagnostics = set()
+    checked_draft = (body,diagnostics) if sketches and obligations(verdict) else None
+    stalled = 0
     for query in range(max_calls):
         remaining = int(deadline - monotonic())
         if remaining <= 1:
             break
-        task.last_submission = query+1==max_calls
+        final = query+1==max_calls or stalled>=2
+        task.last_submission = final
         prompt = task.prompt(body, "", diagnostics, reads, history).replace("Verus 2025.11", "Verus")
         prompt += "\nEdit only the target body. Preserve the declared signature, measure and executable statements."
-        if query + 1 == max_calls and not any(r["candidates"] for r in rounds):
+        if final:
+            if stalled>=2:
+                prompt += "\nThe same verifier obligations remain. Try a different derivation using the available contracts."
             prompt = final_candidate_prompt(prompt)
-        elif query + 1 == max_calls and task.residual_policy in ("submit","group","slice") and requested_local_edit:
-            prompt = task.finalize(prompt)
-        requested_local_edit = requested_local_edit or task.edit_next
         reply = None
         for attempt in range(transport_attempts):
             remaining = int(deadline - monotonic())
@@ -79,20 +83,46 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
             raise RuntimeError(f"Unexpected response model or status: {row['model']}, {row['status']}")
         queries, choices = task.parse(row["answer"], body, "")
         reports = []
+        advanced = False
         for fragment, measure in choices:
             if measure or monotonic() >= deadline:
                 continue
             candidate = "{\n"+fragment+"\n}"
-            verdict = check_body(candidate)
+            if candidate not in checked:
+                checked[candidate] = check_body(candidate)
+            verdict = checked[candidate]
             row["candidates"].append(dict(body=candidate, **verdict))
             if verdict["passed"]:
                 return candidate, rounds
-            reports.append((fragment, verdict["errors"]))
+            errors = verdict["errors"]
+            is_proof = bool(obligations(verdict))
+            # Keep the failing statement for proof obligations. For ill-typed
+            # drafts, changing a literal in the same compiler error is not progress.
+            signature = tuple(sorted(set(" ".join(e.split()) if is_proof else e.partition(" | ")[0]
+                                         for e in errors)))
+            fresh = signature not in seen_diagnostics
+            seen_diagnostics.add(signature)
+            reports.append((fragment, errors, is_proof, fresh))
         if reports:
-            body, errors = min(reports, key=lambda pair: len(pair[1]) or 100)
+            body, errors, is_proof, fresh = min(reports,key=lambda r:(not r[2],len(r[1]) or 100,not r[3]))
             diagnostics = "\n".join(errors[:5]) or "Candidate did not verify."
+            advanced = fresh and (is_proof or checked_draft is None)
+            if is_proof:
+                checked_draft = body, diagnostics
+            elif checked_draft is not None:
+                body,open_goals = checked_draft
+                diagnostics = open_goals+"\nLast rejected edit: "+diagnostics
+        if final:
+            if stalled>=2:
+                row["stop"]="repeated_native_diagnostics"
+            break
         previous_reads = reads
         reads = task.resolve(queries, diagnostics)
+        new_read = queries and bool(set(reads.split("\n\n")) - set(previous_reads.split("\n\n")))
+        if advanced or new_read:
+            stalled = 0
+        elif reports or stalled:
+            stalled += 1
         following = task.edit_next or bool(task.residual)
         task.observe_reads(queries, reports, previous_reads, reads)
         if reports and following:

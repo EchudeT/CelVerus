@@ -241,10 +241,15 @@ def solve(repo, d, raw, probe, submit, meter, deadline, home):
         else:
             continue
         break
+    from checked_sketch import usable_sketches
     stage="contracts"
     if preferred:
         stage,body,errors=preferred
-        sketches=[(dict(body=body),dict(errors=errors))]
+        preferred_sketch=[(dict(body=body),dict(errors=errors))]
+        if usable_sketches(preferred_sketch):
+            sketches=preferred_sketch
+        else:
+            stage="contracts"
     _,rounds=complete(repo,d,sketches,full,model=MODEL,deadline=deadline,api_client=meter,
                       max_calls=max(0,11-len(turns)),prefer_checked=True,
                       record_seed=lambda seed:record(stage+"_completion",seed))

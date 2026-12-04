@@ -43,7 +43,16 @@ def ours(task, bench, crate, masked, submit, meter, deadline):
     from path_induction import rep
     from synthesis import solve
     parser=rep.syntax()
-    modules={p.relative_to(crate).as_posix():contract_source(parser,p.read_bytes()) for p in sorted((crate/"src").rglob("*.rs"))}
+    # rustc emits one empty make rule for each input, including nested modules.
+    depfile=crate/"active.d"
+    discovery=verify(bench,crate,["--no-verify","--compile","--emit=dep-info=active.d"])
+    if discovery.returncode:
+        raise RuntimeError("Cannot enumerate active crate sources: "+discovery.stderr[-700:])
+    active={line[:-1].replace("\\ "," ").replace("\\","/") for line in depfile.read_text(encoding="utf8").splitlines()
+            if line.startswith(("src/","src\\")) and line.endswith(".rs:")}
+    if task["file"] not in active:
+        raise RuntimeError("Target missing from compiler inputs: "+task["file"])
+    modules={name:contract_source(parser,(crate/name).read_bytes()) for name in sorted(active)}
     base,bundle = paths(bench)
     library = bundle/"vstd" if bench=="mathspec" else base.parent/"tools/verus/source/vstd"
     catalog=Catalog.from_sources(modules,library,repo=bench)
