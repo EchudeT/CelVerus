@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+data=${CEL_RUNTIME:?}
+cd "$data"
+export HOME="$data/home" CARGO_HOME="$data/cargo" RUSTUP_HOME="$data/rustup" UV_CACHE_DIR="$data/uv-cache" UV_PYTHON_INSTALL_DIR="$data/python" XDG_CACHE_HOME="$data/cache" CARGO_BUILD_JOBS=4
+mkdir -p "$HOME" "$data/bin" "$XDG_CACHE_HOME" "$data/tmp"
+export PATH="$data/bin:$CARGO_HOME/bin:$PATH"
+export TMPDIR="$data/tmp" CARGO_NET_GIT_FETCH_WITH_CLI=true GIT_TERMINAL_PROMPT=0
+[ "$(uname -sm)" = 'Linux x86_64' ] || { echo "This run needs Linux x86_64"; exit 1; }
+checkout() {
+    local url="$1" dest="$2" rev="$3"
+    if [ ! -d "$dest/.git" ]; then git init -q "$dest"; git -C "$dest" remote add origin "$url"; fi
+    if ! git -C "$dest" cat-file -e "$rev^{commit}" 2>/dev/null; then git -C "$dest" fetch --depth=1 origin "$rev"; fi
+    git -C "$dest" checkout -q --detach "$rev"
+}
+checkout https://github.com/asterinas/KVerus.git KVerus eb08a42fae875a9ee99bd90a49675c87351e1e85
+git -C KVerus submodule update --init --recursive --depth=1
+checkout https://github.com/microsoft/verus-proof-synthesis.git VeruSAGE 828bf018d43e11df1a06f20325d0bd16c2362834
+checkout https://github.com/rikosellic/verus-mathspec-bench.git mathspec c6fbb0c4386670879020b7849602e27c3bd58db1
+checkout https://github.com/asterinas/vostd.git vostd bf72a0aaa77fff4187cd28e519f3299f77d129be
+mkdir -p vostd/tools
+checkout https://github.com/asterinas/verus.git vostd/tools/verus 094174fbf257e9c568e3c01f84e8f09887cd2841
+for patch in "$root/04-baseline/kverus/patches/task-local-verus-diagnostics.patch"; do
+    if ! git -C KVerus apply --reverse --check "$patch" 2>/dev/null; then git -C KVerus apply "$patch"; fi
+done
+if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+    curl -fsSL --retry 3 https://sh.rustup.rs -o rustup-init.sh
+    sh rustup-init.sh -y --no-modify-path --default-toolchain none
+fi
+rustup toolchain install 1.95.0 --profile minimal --component rust-src
+rustup toolchain install 1.91.0 --profile minimal --component rustc-dev --component llvm-tools --component rust-src --component rustfmt
+rustup default 1.95.0
+if [ ! -x "$data/bin/uv" ]; then
+    curl -fsSL --retry 3 https://astral.sh/uv/install.sh -o uv-install.sh
+    UV_UNMANAGED_INSTALL="$data/bin" sh uv-install.sh
+fi
+uv python install 3.12
+if [ ! -d venv ]; then uv venv --python 3.12 venv; fi
+export VIRTUAL_ENV="$data/venv" PATH="$data/venv/bin:$PATH"
+processor="$data/KVerus/processor/promex-verus"
+"$VIRTUAL_ENV/bin/python" -c 'import tomllib,pathlib; d=tomllib.loads(pathlib.Path("KVerus/pyproject.toml").read_text()); pathlib.Path("kverus-requirements.txt").write_text("\n".join(x for x in d["project"]["dependencies"] if x!="promex-verus"))'
+uv pip install --python "$VIRTUAL_ENV/bin/python" "$processor/tree-sitter-verus" "$processor" -r kverus-requirements.txt \
+  'langchain==0.3.30' 'langchain-community==0.3.31' 'langchain-chroma==0.2.6' 'langchain-openai==0.3.35' \
+  'chromadb==1.5.9' requests azure-identity onnxruntime tokenizers psutil
+if [ ! -x verus-x86-linux/verus ]; then
+    url=https://github.com/verus-lang/verus/releases/download/release/0.2026.05.17.e479cce/verus-0.2026.05.17.e479cce-x86-linux.zip
+    curl -fL --retry 3 "$url" -o math-verus.zip
+    unzip -oq math-verus.zip
+fi
+if git apply --directory=verus-x86-linux --check "$root/04-baseline/kverus/patches/verus-release-cargo-metadata.patch" 2>/dev/null; then
+    git apply --directory=verus-x86-linux "$root/04-baseline/kverus/patches/verus-release-cargo-metadata.patch"
+fi
+if [ ! -x bin/PromeX-Verus ]; then
+    cargo +1.95.0 build --release --manifest-path "$processor/Cargo.toml" --target-dir "$data/promex-build"
+    cp "$data/promex-build/release/PromeX-Verus" bin/
+fi
+cargo +1.95.0 build --manifest-path "$data/VeruSAGE/utils/lynette/source/Cargo.toml"
+if [ ! -x vostd/tools/verus/source/target-verus/release/verus ]; then
+    (cd vostd/tools/verus/source
+     test -x z3 || bash tools/get-z3.sh
+     set +u
+     source ../tools/activate
+     vargo build --release)
+fi
+mkdir -p extra
+cverus="$data/vostd/tools/verus/source/target-verus/release/verus"
+RUSTUP_TOOLCHAIN=1.91.0 "$cverus" --crate-name vstd_extra --crate-type lib --edition=2021 --compile --export "$data/extra/vstd_extra.verusdata" -o "$data/extra/libvstd_extra.rlib" "$data/vostd/vstd_extra/src/lib.rs"
+echo "Dependencies installed. Checking original crates and both panels."

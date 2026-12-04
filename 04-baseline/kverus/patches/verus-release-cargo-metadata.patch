@@ -1,0 +1,44 @@
+--- a/builtin/Cargo.toml
++++ b/builtin/Cargo.toml
+@@ -15,5 +15,3 @@
+ [package.metadata.verus]
+ is-builtin = true
+ 
+-[lints]
+-workspace = true
+--- a/builtin_macros/Cargo.toml
++++ b/builtin_macros/Cargo.toml
+@@ -18,8 +18,8 @@
+ quote = "1.0"
+ synstructure = "0.13.2"
+ syn = { version = "2.0", features = ["full", "visit", "visit-mut", "extra-traits"] }
+-verus_syn = { version = "=0.0.0-2026-05-10-0145", path = "../../dependencies/syn", features = ["full", "visit", "visit-mut", "extra-traits"] }
+-verus_prettyplease = { version = "=0.0.0-2026-05-10-0145", path = "../../dependencies/prettyplease" }
++verus_syn = { version = "=0.0.0-2026-05-10-0145", features = ["full", "visit", "visit-mut", "extra-traits"] }
++verus_prettyplease = { version = "=0.0.0-2026-05-10-0145" }
+ 
+ [package.metadata.verus]
+ is-builtin-macros = true
+@@ -27,5 +27,3 @@
+ [features]
+ vpanic = []
+ 
+-[lints]
+-workspace = true
+--- a/state_machines_macros/Cargo.toml
++++ b/state_machines_macros/Cargo.toml
+@@ -14,7 +14,7 @@
+ # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+ 
+ [dependencies]
+-verus_syn = { version= "=0.0.0-2026-05-10-0145", path="../../dependencies/syn", features = ["full", "visit", "visit-mut", "extra-traits"] }
++verus_syn = { version= "=0.0.0-2026-05-10-0145", features = ["full", "visit", "visit-mut", "extra-traits"] }
+ quote = "1.0"
+ proc-macro2 = "1.0"
+ indexmap = { version = "1" }
+@@ -22,5 +22,3 @@
+ [lib]
+ proc-macro = true
+ 
+-[lints]
+-workspace = true

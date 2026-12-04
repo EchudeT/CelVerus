@@ -1,0 +1,686 @@
+[
+ {
+  "id": "src/helpers/align_ext.rs#lemma_power2_and_alignment@15",
+  "file": "src/helpers/align_ext.rs",
+  "line": 15,
+  "name": "lemma_power2_and_alignment"
+ },
+ {
+  "id": "src/helpers/align_ext.rs#lemma_mask_bound_preservation@56",
+  "file": "src/helpers/align_ext.rs",
+  "line": 56,
+  "name": "lemma_mask_bound_preservation"
+ },
+ {
+  "id": "src/helpers/align_ext.rs#lemma_aligned_identity@63",
+  "file": "src/helpers/align_ext.rs",
+  "line": 63,
+  "name": "lemma_aligned_identity"
+ },
+ {
+  "id": "src/helpers/align_ext.rs#lemma_align_down_properties@138",
+  "file": "src/helpers/align_ext.rs",
+  "line": 138,
+  "name": "lemma_align_down_properties"
+ },
+ {
+  "id": "src/helpers/align_ext.rs#lemma_align_down_monotone@150",
+  "file": "src/helpers/align_ext.rs",
+  "line": 150,
+  "name": "lemma_align_down_monotone"
+ },
+ {
+  "id": "src/helpers/align_ext.rs#lemma_align_down_squeeze@172",
+  "file": "src/helpers/align_ext.rs",
+  "line": 172,
+  "name": "lemma_align_down_squeeze"
+ },
+ {
+  "id": "src/helpers/math.rs#lemma_page_shl@7",
+  "file": "src/helpers/math.rs",
+  "line": 7,
+  "name": "lemma_page_shl"
+ },
+ {
+  "id": "src/helpers/math.rs#lemma_u64_and_less_than@70",
+  "file": "src/helpers/math.rs",
+  "line": 70,
+  "name": "lemma_u64_and_less_than"
+ },
+ {
+  "id": "src/helpers/math.rs#lemma_usize_mod_0_maintain_after_add@81",
+  "file": "src/helpers/math.rs",
+  "line": 81,
+  "name": "lemma_usize_mod_0_maintain_after_add"
+ },
+ {
+  "id": "src/mm/mod.rs#lemma_page_size_spec_properties@56",
+  "file": "src/mm/mod.rs",
+  "line": 56,
+  "name": "lemma_page_size_spec_properties"
+ },
+ {
+  "id": "src/mm/mod.rs#lemma_page_size_increases@103",
+  "file": "src/mm/mod.rs",
+  "line": 103,
+  "name": "lemma_page_size_increases"
+ },
+ {
+  "id": "src/mm/mod.rs#lemma_page_size_adjacent_levels@217",
+  "file": "src/mm/mod.rs",
+  "line": 217,
+  "name": "lemma_page_size_adjacent_levels"
+ },
+ {
+  "id": "src/mm/mod.rs#lemma_page_size_geometric@263",
+  "file": "src/mm/mod.rs",
+  "line": 263,
+  "name": "lemma_page_size_geometric"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_page_property_equal_correctness@27",
+  "file": "src/mm/page_prop.rs",
+  "line": 27,
+  "name": "lemma_page_property_equal_correctness"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_page_property_equal_soundness@38",
+  "file": "src/mm/page_prop.rs",
+  "line": 38,
+  "name": "lemma_page_property_equal_soundness"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_page_flags_equal_correctness@112",
+  "file": "src/mm/page_prop.rs",
+  "line": 112,
+  "name": "lemma_page_flags_equal_correctness"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_page_flags_equal_soundness@120",
+  "file": "src/mm/page_prop.rs",
+  "line": 120,
+  "name": "lemma_page_flags_equal_soundness"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_privileged_page_flags_equal_correctness@239",
+  "file": "src/mm/page_prop.rs",
+  "line": 239,
+  "name": "lemma_privileged_page_flags_equal_correctness"
+ },
+ {
+  "id": "src/mm/page_prop.rs#lemma_privileged_page_flags_equal_soundness@250",
+  "file": "src/mm/page_prop.rs",
+  "line": 250,
+  "name": "lemma_privileged_page_flags_equal_soundness"
+ },
+ {
+  "id": "src/spec/common.rs#lemma_va_level_to_nid_inc@62",
+  "file": "src/spec/common.rs",
+  "line": 62,
+  "name": "lemma_va_level_to_nid_inc"
+ },
+ {
+  "id": "src/spec/common.rs#lemma_va_level_to_offset_range@93",
+  "file": "src/spec/common.rs",
+  "line": 93,
+  "name": "lemma_va_level_to_offset_range"
+ },
+ {
+  "id": "src/spec/common.rs#lemma_va_level_to_trace_valid@108",
+  "file": "src/spec/common.rs",
+  "line": 108,
+  "name": "lemma_va_level_to_trace_valid"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_level_to_dep_bijective@51",
+  "file": "src/spec/utils.rs",
+  "line": 51,
+  "name": "lemma_level_to_dep_bijective"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_dep_to_level_bijective@59",
+  "file": "src/spec/utils.rs",
+  "line": 59,
+  "name": "lemma_dep_to_level_bijective"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_size_at_dep_table@75",
+  "file": "src/spec/utils.rs",
+  "line": 75,
+  "name": "lemma_size_at_dep_table"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_tree_size_spec_table@105",
+  "file": "src/spec/utils.rs",
+  "line": 105,
+  "name": "lemma_tree_size_spec_table"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_tree_size_relation@141",
+  "file": "src/spec/utils.rs",
+  "line": 141,
+  "name": "lemma_tree_size_relation"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_root_id@169",
+  "file": "src/spec/utils.rs",
+  "line": 169,
+  "name": "lemma_root_id"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_inductive@396",
+  "file": "src/spec/utils.rs",
+  "line": 396,
+  "name": "lemma_trace_to_nid_rec_inductive"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_upperbound_spec@422",
+  "file": "src/spec/utils.rs",
+  "line": 422,
+  "name": "lemma_trace_to_nid_upperbound_spec"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_inner@436",
+  "file": "src/spec/utils.rs",
+  "line": 436,
+  "name": "lemma_trace_to_nid_inner"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_lower_bound@483",
+  "file": "src/spec/utils.rs",
+  "line": 483,
+  "name": "lemma_trace_to_nid_rec_lower_bound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_upper_bound@499",
+  "file": "src/spec/utils.rs",
+  "line": 499,
+  "name": "lemma_trace_to_nid_rec_upper_bound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_increasing@524",
+  "file": "src/spec/utils.rs",
+  "line": 524,
+  "name": "lemma_trace_to_nid_increasing"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_increasing@535",
+  "file": "src/spec/utils.rs",
+  "line": 535,
+  "name": "lemma_trace_to_nid_rec_increasing"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_child_nid_from_trace_offset_sound@595",
+  "file": "src/spec/utils.rs",
+  "line": 595,
+  "name": "lemma_child_nid_from_trace_offset_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_split@628",
+  "file": "src/spec/utils.rs",
+  "line": 628,
+  "name": "lemma_trace_to_nid_split"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_trace_rec_sound@665",
+  "file": "src/spec/utils.rs",
+  "line": 665,
+  "name": "lemma_nid_to_trace_rec_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_trace_sound@717",
+  "file": "src/spec/utils.rs",
+  "line": 717,
+  "name": "lemma_nid_to_trace_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_trace_left_inverse@731",
+  "file": "src/spec/utils.rs",
+  "line": 731,
+  "name": "lemma_nid_to_trace_left_inverse"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_sound@751",
+  "file": "src/spec/utils.rs",
+  "line": 751,
+  "name": "lemma_trace_to_nid_rec_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_sound@810",
+  "file": "src/spec/utils.rs",
+  "line": 810,
+  "name": "lemma_trace_to_nid_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_trace_right_inverse@821",
+  "file": "src/spec/utils.rs",
+  "line": 821,
+  "name": "lemma_nid_to_trace_right_inverse"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_trace_bijective@839",
+  "file": "src/spec/utils.rs",
+  "line": 839,
+  "name": "lemma_nid_to_trace_bijective"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_bijective@852",
+  "file": "src/spec/utils.rs",
+  "line": 852,
+  "name": "lemma_trace_to_nid_bijective"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_rec_len_le_level@871",
+  "file": "src/spec/utils.rs",
+  "line": 871,
+  "name": "lemma_trace_rec_len_le_level"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_nid_to_dep_le_3@892",
+  "file": "src/spec/utils.rs",
+  "line": 892,
+  "name": "lemma_nid_to_dep_le_3"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_level_dep_relation@902",
+  "file": "src/spec/utils.rs",
+  "line": 902,
+  "name": "lemma_level_dep_relation"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_valid_level_to_node@910",
+  "file": "src/spec/utils.rs",
+  "line": 910,
+  "name": "lemma_valid_level_to_node"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_sub_tree_size_lower_bound@924",
+  "file": "src/spec/utils.rs",
+  "line": 924,
+  "name": "lemma_sub_tree_size_lower_bound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_next_outside_subtree_bounded@934",
+  "file": "src/spec/utils.rs",
+  "line": 934,
+  "name": "lemma_next_outside_subtree_bounded"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_self@945",
+  "file": "src/spec/utils.rs",
+  "line": 945,
+  "name": "lemma_in_subtree_self"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_is_child_implies_in_subtree@954",
+  "file": "src/spec/utils.rs",
+  "line": 954,
+  "name": "lemma_is_child_implies_in_subtree"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_is_child_bound@964",
+  "file": "src/spec/utils.rs",
+  "line": 964,
+  "name": "lemma_is_child_bound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_bounded@1007",
+  "file": "src/spec/utils.rs",
+  "line": 1007,
+  "name": "lemma_in_subtree_bounded"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_parent_sound@1035",
+  "file": "src/spec/utils.rs",
+  "line": 1035,
+  "name": "lemma_get_parent_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_offset_sound@1048",
+  "file": "src/spec/utils.rs",
+  "line": 1048,
+  "name": "lemma_get_offset_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_parent_offset_uniqueness@1058",
+  "file": "src/spec/utils.rs",
+  "line": 1058,
+  "name": "lemma_parent_offset_uniqueness"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_child_sound@1091",
+  "file": "src/spec/utils.rs",
+  "line": 1091,
+  "name": "lemma_get_child_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_valid_nid_set_cardinality@1108",
+  "file": "src/spec/utils.rs",
+  "line": 1108,
+  "name": "lemma_valid_nid_set_cardinality"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_valid_trace_set_cardinality@1118",
+  "file": "src/spec/utils.rs",
+  "line": 1118,
+  "name": "lemma_valid_trace_set_cardinality"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_subtree_traces_finite@1133",
+  "file": "src/spec/utils.rs",
+  "line": 1133,
+  "name": "lemma_get_subtree_traces_finite"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_subtree_traces_contains_self@1141",
+  "file": "src/spec/utils.rs",
+  "line": 1141,
+  "name": "lemma_get_subtree_traces_contains_self"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_subtree_traces_injective@1153",
+  "file": "src/spec/utils.rs",
+  "line": 1153,
+  "name": "lemma_get_subtree_traces_injective"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_subtree_traces_cardinality@1168",
+  "file": "src/spec/utils.rs",
+  "line": 1168,
+  "name": "lemma_get_subtree_traces_cardinality"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_cardinality@1284",
+  "file": "src/spec/utils.rs",
+  "line": 1284,
+  "name": "lemma_in_subtree_cardinality"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_implies_in_subtree_range@1319",
+  "file": "src/spec/utils.rs",
+  "line": 1319,
+  "name": "lemma_in_subtree_implies_in_subtree_range"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_range_implies_in_subtree@1376",
+  "file": "src/spec/utils.rs",
+  "line": 1376,
+  "name": "lemma_in_subtree_range_implies_in_subtree"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_iff_in_subtree_range@1416",
+  "file": "src/spec/utils.rs",
+  "line": 1416,
+  "name": "lemma_in_subtree_iff_in_subtree_range"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_child_in_subtree_implies_in_subtree@1435",
+  "file": "src/spec/utils.rs",
+  "line": 1435,
+  "name": "lemma_child_in_subtree_implies_in_subtree"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_not_in_subtree_range_implies_child_not_in_subtree_range@1454",
+  "file": "src/spec/utils.rs",
+  "line": 1454,
+  "name": "lemma_not_in_subtree_range_implies_child_not_in_subtree_range"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_in_subtree_is_child_in_subtree@1477",
+  "file": "src/spec/utils.rs",
+  "line": 1477,
+  "name": "lemma_in_subtree_is_child_in_subtree"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_is_child_nid_increasing@1488",
+  "file": "src/spec/utils.rs",
+  "line": 1488,
+  "name": "lemma_is_child_nid_increasing"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_brother_nid_increasing@1500",
+  "file": "src/spec/utils.rs",
+  "line": 1500,
+  "name": "lemma_brother_nid_increasing"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_is_child_level_relation@1518",
+  "file": "src/spec/utils.rs",
+  "line": 1518,
+  "name": "lemma_is_child_level_relation"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_rec_push@1531",
+  "file": "src/spec/utils.rs",
+  "line": 1531,
+  "name": "lemma_trace_to_nid_rec_push"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_trace_to_nid_push@1554",
+  "file": "src/spec/utils.rs",
+  "line": 1554,
+  "name": "lemma_trace_to_nid_push"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_parent_child_algebraic_relation@1565",
+  "file": "src/spec/utils.rs",
+  "line": 1565,
+  "name": "lemma_parent_child_algebraic_relation"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_brother_algebraic_relation@1579",
+  "file": "src/spec/utils.rs",
+  "line": 1579,
+  "name": "lemma_brother_algebraic_relation"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_last_child_next_outside_subtree@1598",
+  "file": "src/spec/utils.rs",
+  "line": 1598,
+  "name": "lemma_last_child_next_outside_subtree"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_get_parent_get_offset_sound@1611",
+  "file": "src/spec/utils.rs",
+  "line": 1611,
+  "name": "lemma_get_parent_get_offset_sound"
+ },
+ {
+  "id": "src/spec/utils.rs#lemma_brothers_have_different_offset@1624",
+  "file": "src/spec/utils.rs",
+  "line": 1624,
+  "name": "lemma_brothers_have_different_offset"
+ },
+ {
+  "id": "src/x86_64/kspace.rs#lemma_linear_mapping_base_vaddr_properties@67",
+  "file": "src/x86_64/kspace.rs",
+  "line": 67,
+  "name": "lemma_linear_mapping_base_vaddr_properties"
+ },
+ {
+  "id": "src/x86_64/kspace.rs#lemma_paddr_to_vaddr_properties@87",
+  "file": "src/x86_64/kspace.rs",
+  "line": 87,
+  "name": "lemma_paddr_to_vaddr_properties"
+ },
+ {
+  "id": "src/x86_64/kspace.rs#lemma_vaddr_to_paddr_properties@96",
+  "file": "src/x86_64/kspace.rs",
+  "line": 96,
+  "name": "lemma_vaddr_to_paddr_properties"
+ },
+ {
+  "id": "src/x86_64/kspace.rs#lemma_max_paddr_range@105",
+  "file": "src/x86_64/kspace.rs",
+  "line": 105,
+  "name": "lemma_max_paddr_range"
+ },
+ {
+  "id": "src/x86_64/kspace.rs#lemma_mod_0_add@113",
+  "file": "src/x86_64/kspace.rs",
+  "line": 113,
+  "name": "lemma_mod_0_add"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_consts_properties@211",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 211,
+  "name": "lemma_consts_properties"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_consts_properties_derived@539",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 539,
+  "name": "lemma_consts_properties_derived"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_consts_properties@632",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 632,
+  "name": "lemma_consts_properties"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_pte_index_alternative_spec@705",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 705,
+  "name": "lemma_pte_index_alternative_spec"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_addr_aligned_propagate@875",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 875,
+  "name": "lemma_addr_aligned_propagate"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_nat_as_parts@907",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 907,
+  "name": "lemma_nat_as_parts"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_carry_ends_at_nonzero_result_bits@980",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 980,
+  "name": "lemma_carry_ends_at_nonzero_result_bits"
+ },
+ {
+  "id": "src/mm/page_table/mod.rs#lemma_usize_shr_is_div@1022",
+  "file": "src/mm/page_table/mod.rs",
+  "line": 1022,
+  "name": "lemma_usize_shr_is_div"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_va_range_get_guard_level_rec@130",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 130,
+  "name": "lemma_va_range_get_guard_level_rec"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_va_range_get_guard_level@147",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 147,
+  "name": "lemma_va_range_get_guard_level"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_va_range_get_tree_path@165",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 165,
+  "name": "lemma_va_range_get_tree_path"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_guard_in_path_relation_implies_nid_diff@323",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 323,
+  "name": "lemma_guard_in_path_relation_implies_nid_diff"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_guard_in_path_relation_implies_in_subtree_range@335",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 335,
+  "name": "lemma_guard_in_path_relation_implies_in_subtree_range"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_rec_put_guard_from_path_induction@375",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 375,
+  "name": "lemma_rec_put_guard_from_path_induction"
+ },
+ {
+  "id": "src/mm/page_table/cursor/mod.rs#lemma_wf_with_forgot_guards_sound@449",
+  "file": "src/mm/page_table/cursor/mod.rs",
+  "line": 449,
+  "name": "lemma_wf_with_forgot_guards_sound"
+ },
+ {
+  "id": "src/mm/page_table/pte/mod.rs#lemma_wf_node_imply_wf_node_info@76",
+  "file": "src/mm/page_table/pte/mod.rs",
+  "line": 76,
+  "name": "lemma_wf_node_imply_wf_node_info"
+ },
+ {
+  "id": "src/spec/rcu/atomic.rs#lemma_mutual_exclusion@120",
+  "file": "src/spec/rcu/atomic.rs",
+  "line": 120,
+  "name": "lemma_mutual_exclusion"
+ },
+ {
+  "id": "src/spec/rw/atomic.rs#lemma_mutual_exclusion@120",
+  "file": "src/spec/rw/atomic.rs",
+  "line": 120,
+  "name": "lemma_mutual_exclusion"
+ },
+ {
+  "id": "src/spec/rw/types.rs#lemma_get_read_lock_path_is_prefix_of_get_path@137",
+  "file": "src/spec/rw/types.rs",
+  "line": 137,
+  "name": "lemma_get_read_lock_path_is_prefix_of_get_path"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_inc@21",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 21,
+  "name": "lemma_wf_tree_path_inc"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_nid_increasing@40",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 40,
+  "name": "lemma_wf_tree_path_nid_increasing"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_inversion@64",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 64,
+  "name": "lemma_wf_tree_path_inversion"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_push_inversion@80",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 80,
+  "name": "lemma_wf_tree_path_push_inversion"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_nid_to_trace_len@94",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 94,
+  "name": "lemma_wf_tree_path_nid_to_trace_len"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_nid_index@114",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 114,
+  "name": "lemma_wf_tree_path_nid_index"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_in_subtree_range@125",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 125,
+  "name": "lemma_wf_tree_path_in_subtree_range"
+ },
+ {
+  "id": "src/spec/rw/wf_tree_path.rs#lemma_wf_tree_path_contains_descendant_implies_contains_ancestor@157",
+  "file": "src/spec/rw/wf_tree_path.rs",
+  "line": 157,
+  "name": "lemma_wf_tree_path_contains_descendant_implies_contains_ancestor"
+ }
+]

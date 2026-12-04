@@ -1,0 +1,13 @@
+diff --git a/KVerus.py b/KVerus.py
+index 929a70e..f9d8e25 100755
+--- a/KVerus.py
++++ b/KVerus.py
+@@ -107,7 +107,7 @@ def setup_logger(debug: bool):
+         colorize=True,
+     )
+     Path("logs").mkdir(exist_ok=True)
+-    cmd_str = "_".join(sys.argv).replace(" ", "_").replace("\\", "/").replace("/", "_")
++    cmd_str = "_".join(sys.argv).replace(" ", "_").replace("\\", "/").replace("/", "_").replace(":", "_")
+     log_filename = (
+         f"logs/{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}_{cmd_str}.log"
+     )

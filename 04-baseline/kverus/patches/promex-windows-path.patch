@@ -1,0 +1,41 @@
+diff --git a/src/ra_setup.rs b/src/ra_setup.rs
+index d8dfd8f..1d44d44 100644
+--- a/src/ra_setup.rs
++++ b/src/ra_setup.rs
+@@ -171,10 +171,20 @@ impl Resolver {
+ 
+         match self.vfs.file_id(&vfs_path) {
+             Some(file_id) => Ok(file_id),
+-            None => Err(anyhow!(
+-                "The id of path {:?} does not exist in Vfs",
+-                filepath
+-            )),
++            None => {
++                // Windows detached-file workspaces retain the verbatim path prefix.
++                // Match the same physical file without changing dependency extraction.
++                #[cfg(windows)]
++                for (file_id, known) in self.vfs.iter() {
++                    if let Some(path) = known.as_path() {
++                        let path: &std::path::Path = path.as_ref();
++                        if canonicalize(path).ok().as_ref() == Some(&abs_path) {
++                            return Ok(file_id);
++                        }
++                    }
++                }
++                Err(anyhow!("The id of path {:?} does not exist in Vfs", filepath))
++            }
+         }
+     }
+ 
+@@ -187,7 +197,10 @@ impl Resolver {
+     }
+ 
+     pub fn get_file_path(&self, file_id: FileId) -> String {
+-        self.find_file_path(file_id).unwrap().to_string()
++        let path = self.find_file_path(file_id).unwrap().to_string();
++        #[cfg(windows)]
++        let path = path.strip_prefix(r"\\?\").unwrap_or(&path).to_string();
++        path
+     }
+ 
+     pub fn get_file_loc(&self, file_id: FileId, offset: TextSize) -> String {

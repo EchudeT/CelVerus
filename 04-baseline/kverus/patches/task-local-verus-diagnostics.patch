@@ -1,0 +1,63 @@
+diff --git a/src/analyzer/verus.py b/src/analyzer/verus.py
+index cd2f514..6ba2b10 100644
+--- a/src/analyzer/verus.py
++++ b/src/analyzer/verus.py
+@@ -139,13 +139,6 @@ class VerusError:
+             elif len(dict_spans) > 1:
+                 logger.trace("multiple files found in span" f"{dict_spans}")
+ 
+-            dict_span = dict_spans[-1]
+-            file_path = Path(dict_span["file_name"])
+-            if not file_path.is_absolute():
+-                file_path = fvt.verify_base_path / file_path
+-            if not file_path.exists():
+-                logger.critical(f"{file_path} not exists!")
+-
+             # ignore all warning
+             if dict_msg["level"] == "warning":
+                 current_error_file = None
+@@ -155,9 +148,43 @@ class VerusError:
+                 if current_error_file == None:
+                     continue
+             elif dict_msg["level"] == "error":
+-                current_error_file = file_path
++                pass
+             else:
+                 current_error_file = None
++                continue
++
++            # Diagnostics can end at a macro definition in rust-src. Keep the
++            # original last-span ordering within the task, then follow expansion
++            # call sites only when no direct task span exists.
++            def task_span(spans):
++                expansions = []
++                for span in reversed(spans):
++                    path = Path(span["file_name"])
++                    if not path.is_absolute():
++                        path = fvt.verify_base_path / path
++                    path = path.resolve()
++                    if path.is_relative_to(fvt.crate_path.resolve()) and path.is_file():
++                        return span, path
++                    expansion = span.get("expansion") or {}
++                    if expansion.get("span"):
++                        expansions.append(expansion["span"])
++                for span in expansions:
++                    result = task_span([span])
++                    if result is not None:
++                        return result
++                return None
++
++            selected = task_span(dict_spans)
++            if selected is None:
++                if dict_msg["level"] == "note":
++                    # Preserve external notes as text attached to the current
++                    # task error, without constructing an external edit target.
++                    errors[current_error_file].last_err.errors[-1].message += "\n" + dict_msg["rendered"]
++                    continue
++                raise RuntimeError("No task-local location for Verus diagnostic: " + line)
++            dict_span, file_path = selected
++            if dict_msg["level"] == "error":
++                current_error_file = file_path
+ 
+             if current_error_file not in errors:
+                 errors[current_error_file] = VerusFileError(current_error_file)

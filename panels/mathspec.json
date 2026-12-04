@@ -1,0 +1,626 @@
+[
+ {
+  "id": "001-lemma_sup_inf_sdiff",
+  "file": "src/order/booleanalgebra/basic.rs",
+  "line": 15,
+  "name": "lemma_sup_inf_sdiff"
+ },
+ {
+  "id": "002-lemma_inf_inf_sdiff",
+  "file": "src/order/booleanalgebra/basic.rs",
+  "line": 24,
+  "name": "lemma_inf_inf_sdiff"
+ },
+ {
+  "id": "003-lemma_sup_sdiff_inf",
+  "file": "src/order/booleanalgebra/basic.rs",
+  "line": 33,
+  "name": "lemma_sup_sdiff_inf"
+ },
+ {
+  "id": "004-lemma_inf_sdiff_inf",
+  "file": "src/order/booleanalgebra/basic.rs",
+  "line": 43,
+  "name": "lemma_inf_sdiff_inf"
+ },
+ {
+  "id": "005-lemma_bot_le",
+  "file": "src/order/booleanalgebra/basic.rs",
+  "line": 56,
+  "name": "lemma_bot_le"
+ },
+ {
+  "id": "006-lemma_le_sSup_of_le",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 73,
+  "name": "lemma_le_sSup_of_le"
+ },
+ {
+  "id": "007-lemma_sSup_le_iff",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 89,
+  "name": "lemma_sSup_le_iff"
+ },
+ {
+  "id": "008-lemma_le_sSup_iff",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 109,
+  "name": "lemma_le_sSup_iff"
+ },
+ {
+  "id": "009-lemma_le_iSup_iff",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 130,
+  "name": "lemma_le_iSup_iff"
+ },
+ {
+  "id": "010-lemma_isGLB_iff_sInf_eq",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 175,
+  "name": "lemma_isGLB_iff_sInf_eq"
+ },
+ {
+  "id": "011-lemma_sInf_le_iff",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 201,
+  "name": "lemma_sInf_le_iff"
+ },
+ {
+  "id": "012-lemma_iInf_le_iff",
+  "file": "src/order/completelattice/defs.rs",
+  "line": 224,
+  "name": "lemma_iInf_le_iff"
+ },
+ {
+  "id": "013-lemma_le_sup_of_le_left",
+  "file": "src/order/lattice.rs",
+  "line": 56,
+  "name": "lemma_le_sup_of_le_left"
+ },
+ {
+  "id": "014-lemma_le_sup_of_le_right",
+  "file": "src/order/lattice.rs",
+  "line": 69,
+  "name": "lemma_le_sup_of_le_right"
+ },
+ {
+  "id": "015-lemma_lt_sup_of_lt_left",
+  "file": "src/order/lattice.rs",
+  "line": 84,
+  "name": "lemma_lt_sup_of_lt_left"
+ },
+ {
+  "id": "016-lemma_lt_sup_of_lt_right",
+  "file": "src/order/lattice.rs",
+  "line": 106,
+  "name": "lemma_lt_sup_of_lt_right"
+ },
+ {
+  "id": "017-lemma_sup_le_iff",
+  "file": "src/order/lattice.rs",
+  "line": 129,
+  "name": "lemma_sup_le_iff"
+ },
+ {
+  "id": "018-lemma_sup_eq_left",
+  "file": "src/order/lattice.rs",
+  "line": 152,
+  "name": "lemma_sup_eq_left"
+ },
+ {
+  "id": "019-lemma_sup_eq_right",
+  "file": "src/order/lattice.rs",
+  "line": 176,
+  "name": "lemma_sup_eq_right"
+ },
+ {
+  "id": "020-lemma_left_eq_sup",
+  "file": "src/order/lattice.rs",
+  "line": 201,
+  "name": "lemma_left_eq_sup"
+ },
+ {
+  "id": "021-lemma_right_eq_sup",
+  "file": "src/order/lattice.rs",
+  "line": 209,
+  "name": "lemma_right_eq_sup"
+ },
+ {
+  "id": "022-lemma_left_lt_sup",
+  "file": "src/order/lattice.rs",
+  "line": 217,
+  "name": "lemma_left_lt_sup"
+ },
+ {
+  "id": "023-lemma_right_lt_sup",
+  "file": "src/order/lattice.rs",
+  "line": 248,
+  "name": "lemma_right_lt_sup"
+ },
+ {
+  "id": "024-lemma_le_iff_exists_sup",
+  "file": "src/order/lattice.rs",
+  "line": 279,
+  "name": "lemma_le_iff_exists_sup"
+ },
+ {
+  "id": "025-lemma_sup_le_sup",
+  "file": "src/order/lattice.rs",
+  "line": 288,
+  "name": "lemma_sup_le_sup"
+ },
+ {
+  "id": "026-lemma_sup_le_sup_left",
+  "file": "src/order/lattice.rs",
+  "line": 310,
+  "name": "lemma_sup_le_sup_left"
+ },
+ {
+  "id": "027-lemma_sup_idem",
+  "file": "src/order/lattice.rs",
+  "line": 325,
+  "name": "lemma_sup_idem"
+ },
+ {
+  "id": "028-lemma_sup_comm",
+  "file": "src/order/lattice.rs",
+  "line": 334,
+  "name": "lemma_sup_comm"
+ },
+ {
+  "id": "029-lemma_sup_assoc",
+  "file": "src/order/lattice.rs",
+  "line": 346,
+  "name": "lemma_sup_assoc"
+ },
+ {
+  "id": "030-lemma_sup_left_right_swap",
+  "file": "src/order/lattice.rs",
+  "line": 389,
+  "name": "lemma_sup_left_right_swap"
+ },
+ {
+  "id": "031-lemma_sup_left_idem",
+  "file": "src/order/lattice.rs",
+  "line": 404,
+  "name": "lemma_sup_left_idem"
+ },
+ {
+  "id": "032-lemma_sup_right_idem",
+  "file": "src/order/lattice.rs",
+  "line": 413,
+  "name": "lemma_sup_right_idem"
+ },
+ {
+  "id": "033-lemma_sup_left_comm",
+  "file": "src/order/lattice.rs",
+  "line": 422,
+  "name": "lemma_sup_left_comm"
+ },
+ {
+  "id": "034-lemma_sup_right_comm",
+  "file": "src/order/lattice.rs",
+  "line": 432,
+  "name": "lemma_sup_right_comm"
+ },
+ {
+  "id": "035-lemma_sup_sup_sup_comm",
+  "file": "src/order/lattice.rs",
+  "line": 442,
+  "name": "lemma_sup_sup_sup_comm"
+ },
+ {
+  "id": "036-lemma_sup_sup_distrib_left",
+  "file": "src/order/lattice.rs",
+  "line": 452,
+  "name": "lemma_sup_sup_distrib_left"
+ },
+ {
+  "id": "037-lemma_sup_sup_distrib_right",
+  "file": "src/order/lattice.rs",
+  "line": 461,
+  "name": "lemma_sup_sup_distrib_right"
+ },
+ {
+  "id": "038-lemma_sup_congr_left",
+  "file": "src/order/lattice.rs",
+  "line": 470,
+  "name": "lemma_sup_congr_left"
+ },
+ {
+  "id": "039-lemma_sup_congr_right",
+  "file": "src/order/lattice.rs",
+  "line": 493,
+  "name": "lemma_sup_congr_right"
+ },
+ {
+  "id": "040-lemma_sup_eq_sup_iff_left",
+  "file": "src/order/lattice.rs",
+  "line": 515,
+  "name": "lemma_sup_eq_sup_iff_left"
+ },
+ {
+  "id": "041-lemma_sup_eq_sup_iff_right",
+  "file": "src/order/lattice.rs",
+  "line": 539,
+  "name": "lemma_sup_eq_sup_iff_right"
+ },
+ {
+  "id": "042-lemma_ne_lt_sup_or_lt_sup",
+  "file": "src/order/lattice.rs",
+  "line": 562,
+  "name": "lemma_ne_lt_sup_or_lt_sup"
+ },
+ {
+  "id": "043-lemma_inf_le_of_left_le",
+  "file": "src/order/lattice.rs",
+  "line": 604,
+  "name": "lemma_inf_le_of_left_le"
+ },
+ {
+  "id": "044-lemma_inf_le_of_right_le",
+  "file": "src/order/lattice.rs",
+  "line": 618,
+  "name": "lemma_inf_le_of_right_le"
+ },
+ {
+  "id": "045-lemma_inf_lt_of_left_lt",
+  "file": "src/order/lattice.rs",
+  "line": 632,
+  "name": "lemma_inf_lt_of_left_lt"
+ },
+ {
+  "id": "046-lemma_inf_lt_of_right_lt",
+  "file": "src/order/lattice.rs",
+  "line": 654,
+  "name": "lemma_inf_lt_of_right_lt"
+ },
+ {
+  "id": "047-lemma_le_inf_iff",
+  "file": "src/order/lattice.rs",
+  "line": 676,
+  "name": "lemma_le_inf_iff"
+ },
+ {
+  "id": "048-lemma_inf_eq_left",
+  "file": "src/order/lattice.rs",
+  "line": 700,
+  "name": "lemma_inf_eq_left"
+ },
+ {
+  "id": "049-lemma_inf_eq_right",
+  "file": "src/order/lattice.rs",
+  "line": 724,
+  "name": "lemma_inf_eq_right"
+ },
+ {
+  "id": "050-lemma_left_eq_inf",
+  "file": "src/order/lattice.rs",
+  "line": 748,
+  "name": "lemma_left_eq_inf"
+ },
+ {
+  "id": "051-lemma_right_eq_inf",
+  "file": "src/order/lattice.rs",
+  "line": 756,
+  "name": "lemma_right_eq_inf"
+ },
+ {
+  "id": "052-lemma_inf_lt_left",
+  "file": "src/order/lattice.rs",
+  "line": 764,
+  "name": "lemma_inf_lt_left"
+ },
+ {
+  "id": "053-lemma_inf_lt_right",
+  "file": "src/order/lattice.rs",
+  "line": 795,
+  "name": "lemma_inf_lt_right"
+ },
+ {
+  "id": "054-lemma_inf_lt_left_or_right",
+  "file": "src/order/lattice.rs",
+  "line": 826,
+  "name": "lemma_inf_lt_left_or_right"
+ },
+ {
+  "id": "055-lemma_inf_le_inf",
+  "file": "src/order/lattice.rs",
+  "line": 838,
+  "name": "lemma_inf_le_inf"
+ },
+ {
+  "id": "056-lemma_inf_le_inf_left",
+  "file": "src/order/lattice.rs",
+  "line": 860,
+  "name": "lemma_inf_le_inf_left"
+ },
+ {
+  "id": "057-lemma_inf_le_inf_right",
+  "file": "src/order/lattice.rs",
+  "line": 871,
+  "name": "lemma_inf_le_inf_right"
+ },
+ {
+  "id": "058-lemma_inf_idem",
+  "file": "src/order/lattice.rs",
+  "line": 884,
+  "name": "lemma_inf_idem"
+ },
+ {
+  "id": "059-lemma_inf_comm",
+  "file": "src/order/lattice.rs",
+  "line": 893,
+  "name": "lemma_inf_comm"
+ },
+ {
+  "id": "060-lemma_inf_assoc",
+  "file": "src/order/lattice.rs",
+  "line": 905,
+  "name": "lemma_inf_assoc"
+ },
+ {
+  "id": "061-lemma_inf_left_right_swap",
+  "file": "src/order/lattice.rs",
+  "line": 950,
+  "name": "lemma_inf_left_right_swap"
+ },
+ {
+  "id": "062-lemma_inf_left_idem",
+  "file": "src/order/lattice.rs",
+  "line": 965,
+  "name": "lemma_inf_left_idem"
+ },
+ {
+  "id": "063-lemma_inf_right_idem",
+  "file": "src/order/lattice.rs",
+  "line": 974,
+  "name": "lemma_inf_right_idem"
+ },
+ {
+  "id": "064-lemma_inf_left_comm",
+  "file": "src/order/lattice.rs",
+  "line": 983,
+  "name": "lemma_inf_left_comm"
+ },
+ {
+  "id": "065-lemma_inf_right_comm",
+  "file": "src/order/lattice.rs",
+  "line": 993,
+  "name": "lemma_inf_right_comm"
+ },
+ {
+  "id": "066-lemma_inf_inf_inf_comm",
+  "file": "src/order/lattice.rs",
+  "line": 1003,
+  "name": "lemma_inf_inf_inf_comm"
+ },
+ {
+  "id": "067-lemma_inf_inf_distrib_left",
+  "file": "src/order/lattice.rs",
+  "line": 1013,
+  "name": "lemma_inf_inf_distrib_left"
+ },
+ {
+  "id": "068-lemma_inf_inf_distrib_right",
+  "file": "src/order/lattice.rs",
+  "line": 1022,
+  "name": "lemma_inf_inf_distrib_right"
+ },
+ {
+  "id": "069-lemma_inf_congr_left",
+  "file": "src/order/lattice.rs",
+  "line": 1031,
+  "name": "lemma_inf_congr_left"
+ },
+ {
+  "id": "070-lemma_inf_congr_right",
+  "file": "src/order/lattice.rs",
+  "line": 1045,
+  "name": "lemma_inf_congr_right"
+ },
+ {
+  "id": "071-lemma_inf_eq_inf_iff_left",
+  "file": "src/order/lattice.rs",
+  "line": 1059,
+  "name": "lemma_inf_eq_inf_iff_left"
+ },
+ {
+  "id": "072-lemma_inf_eq_inf_iff_right",
+  "file": "src/order/lattice.rs",
+  "line": 1072,
+  "name": "lemma_inf_eq_inf_iff_right"
+ },
+ {
+  "id": "073-lemma_ne_inf_lt_or_inf_lt",
+  "file": "src/order/lattice.rs",
+  "line": 1085,
+  "name": "lemma_ne_inf_lt_or_inf_lt"
+ },
+ {
+  "id": "074-lemma_inf_le_sup",
+  "file": "src/order/lattice.rs",
+  "line": 1101,
+  "name": "lemma_inf_le_sup"
+ },
+ {
+  "id": "075-lemma_sup_le_inf",
+  "file": "src/order/lattice.rs",
+  "line": 1115,
+  "name": "lemma_sup_le_inf"
+ },
+ {
+  "id": "076-lemma_inf_eq_sup",
+  "file": "src/order/lattice.rs",
+  "line": 1142,
+  "name": "lemma_inf_eq_sup"
+ },
+ {
+  "id": "077-lemma_sup_eq_inf",
+  "file": "src/order/lattice.rs",
+  "line": 1152,
+  "name": "lemma_sup_eq_inf"
+ },
+ {
+  "id": "078-lemma_inf_lt_sup",
+  "file": "src/order/lattice.rs",
+  "line": 1160,
+  "name": "lemma_inf_lt_sup"
+ },
+ {
+  "id": "079-lemma_inf_eq_and_sup_eq_iff",
+  "file": "src/order/lattice.rs",
+  "line": 1171,
+  "name": "lemma_inf_eq_and_sup_eq_iff"
+ },
+ {
+  "id": "080-lemma_sup_inf_le",
+  "file": "src/order/lattice.rs",
+  "line": 1185,
+  "name": "lemma_sup_inf_le"
+ },
+ {
+  "id": "081-lemma_le_inf_sup",
+  "file": "src/order/lattice.rs",
+  "line": 1212,
+  "name": "lemma_le_inf_sup"
+ },
+ {
+  "id": "082-lemma_inf_sup_self",
+  "file": "src/order/lattice.rs",
+  "line": 1245,
+  "name": "lemma_inf_sup_self"
+ },
+ {
+  "id": "083-lemma_sup_inf_self",
+  "file": "src/order/lattice.rs",
+  "line": 1254,
+  "name": "lemma_sup_inf_self"
+ },
+ {
+  "id": "084-lemma_sup_eq_iff_inf_eq",
+  "file": "src/order/lattice.rs",
+  "line": 1263,
+  "name": "lemma_sup_eq_iff_inf_eq"
+ },
+ {
+  "id": "085-lemma_sup_inf_left",
+  "file": "src/order/lattice.rs",
+  "line": 1294,
+  "name": "lemma_sup_inf_left"
+ },
+ {
+  "id": "086-lemma_sup_inf_right",
+  "file": "src/order/lattice.rs",
+  "line": 1319,
+  "name": "lemma_sup_inf_right"
+ },
+ {
+  "id": "087-lemma_inf_sup_left",
+  "file": "src/order/lattice.rs",
+  "line": 1330,
+  "name": "lemma_inf_sup_left"
+ },
+ {
+  "id": "088-lemma_inf_sup_right",
+  "file": "src/order/lattice.rs",
+  "line": 1362,
+  "name": "lemma_inf_sup_right"
+ },
+ {
+  "id": "089-lemma_le_of_inf_le_sup_le",
+  "file": "src/order/lattice.rs",
+  "line": 1373,
+  "name": "lemma_le_of_inf_le_sup_le"
+ },
+ {
+  "id": "090-lemma_eq_of_inf_eq_sup_eq",
+  "file": "src/order/lattice.rs",
+  "line": 1410,
+  "name": "lemma_eq_of_inf_eq_sup_eq"
+ },
+ {
+  "id": "091-lemma_exists_not_ge",
+  "file": "src/order/max.rs",
+  "line": 85,
+  "name": "lemma_exists_not_ge"
+ },
+ {
+  "id": "092-lemma_exists_not_le",
+  "file": "src/order/max.rs",
+  "line": 99,
+  "name": "lemma_exists_not_le"
+ },
+ {
+  "id": "093-lemma_IsTop_isMax_iff",
+  "file": "src/order/max.rs",
+  "line": 142,
+  "name": "lemma_IsTop_isMax_iff"
+ },
+ {
+  "id": "094-lemma_IsBot_isMin_iff",
+  "file": "src/order/max.rs",
+  "line": 160,
+  "name": "lemma_IsBot_isMin_iff"
+ },
+ {
+  "id": "095-lemma_IsBot_mono",
+  "file": "src/order/max.rs",
+  "line": 178,
+  "name": "lemma_IsBot_mono"
+ },
+ {
+  "id": "096-lemma_IsTop_mono",
+  "file": "src/order/max.rs",
+  "line": 194,
+  "name": "lemma_IsTop_mono"
+ },
+ {
+  "id": "097-lemma_IsMin_mono",
+  "file": "src/order/max.rs",
+  "line": 210,
+  "name": "lemma_IsMin_mono"
+ },
+ {
+  "id": "098-lemma_IsMax_mono",
+  "file": "src/order/max.rs",
+  "line": 227,
+  "name": "lemma_IsMax_mono"
+ },
+ {
+  "id": "099-lemma_isMin_iff_forall_not_lt",
+  "file": "src/order/max.rs",
+  "line": 244,
+  "name": "lemma_isMin_iff_forall_not_lt"
+ },
+ {
+  "id": "100-lemma_isMax_iff_forall_not_lt",
+  "file": "src/order/max.rs",
+  "line": 263,
+  "name": "lemma_isMax_iff_forall_not_lt"
+ },
+ {
+  "id": "101-lemma_not_isMin_iff",
+  "file": "src/order/max.rs",
+  "line": 282,
+  "name": "lemma_not_isMin_iff"
+ },
+ {
+  "id": "102-lemma_not_isMax_iff",
+  "file": "src/order/max.rs",
+  "line": 297,
+  "name": "lemma_not_isMax_iff"
+ },
+ {
+  "id": "103-lemma_not_isMin",
+  "file": "src/order/max.rs",
+  "line": 312,
+  "name": "lemma_not_isMin"
+ },
+ {
+  "id": "104-lemma_not_isMax",
+  "file": "src/order/max.rs",
+  "line": 321,
+  "name": "lemma_not_isMax"
+ }
+]
