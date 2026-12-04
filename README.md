@@ -17,3 +17,18 @@ python "D:\科研工作区\CelVerus\deploy.py"
 The launcher tries a normal push to the configured GitHub origin. It uses a Git bundle for the same commit when the server cannot clone from GitHub or the local push fails. Both cases use the same separate transfer of the Nomic weights and vstd index. Only the current provider URL and API token travel through SSH stdin to the detached runner. The SSH key stays on the workstation. The launcher prints the absolute log path. All remote data live under the specified CodeVerify directory. The setup requires Linux x86-64 with git, Python 3, a C/C++ build toolchain, curl and unzip, and network access to the pinned sources, dependency registries and API provider.
 
 [Target panels](panels) · [Batch entry point](remote/batch.py) · [Proof generation and replay](remote/worker.py) · [Source modules](03-studies/S012-shared-contract-cuts/02-src)
+
+## 运行和续跑
+
+在本机 PowerShell 进入此仓库。部署脚本会复用已生成的资源包，在 Windows 上使用系统 OpenSSH。握手或连接中断时，分别等待 3、8、20 秒再次连接。单独检查连接可运行 `python deploy.py --check-ssh`。
+
+| 命令 | 用途 |
+|---|---|
+| `python deploy.py` | 上传当前提交，在指定目录后台启动。 |
+| `python progress.py --watch` | 每 30 秒显示运行阶段、当前任务，以及各组总数、已记录、通过、未证出和异常数量。Ctrl+C 结束本地观察。 |
+| `python compare.py` | 按 benchmark 比较三组都有有效结果的同一批题。给出通过数、配对胜负、请求、token、费用和时间，并列出各组已记录任务的总支出。 |
+| `python progress.py --errors` | 查看异常的方法、题号、原因、日志位置及剩余预算是否允许续跑。 |
+| `python resume.py` | 完成待运行任务，并在各题剩余预算内重试异常或中断的任务。 |
+| `python resume.py --failed-only` | 只补跑异常或中断的方法与题目组合。 |
+
+单题异常会落盘，队列继续下一项。整批结束时，异常汇总写入该次运行的 `runtime/failed-tasks.json`。每次尝试的日志、时间和用量回执独立保存在任务目录下，续跑时累计核算。正常结束但未证出、达到时间或费用上限的任务保留原成绩。首次依赖安装及原仓预检的错误记录在 `runtime/batch.log`。启动时的锁防止对同一批次重复发起任务。

@@ -100,7 +100,7 @@ class Meter:
     def call(self,model,messages,max_output_tokens,effort,timeout,**kw):
         if (model,effort)!=(MODEL,"low"):
             raise ValueError("unexpected model configuration")
-        spent = sum(c.get("microdollars",c["reserved"]) for c in self.calls)
+        spent = float(os.environ.get("CEL_PRIOR_MICRODOLLARS",0)) + sum(c.get("microdollars",c["reserved"]) for c in self.calls)
         bound = sum(len(m["content"].encode())+64 for m in messages)+128
         if bound+5 >= CAP-spent:
             import tiktoken

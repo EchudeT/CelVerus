@@ -3,10 +3,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
+import time
 import tomllib
+import uuid
 
 ROOT=Path(__file__).resolve().parent
 WORKSPACE=ROOT.parent
@@ -15,8 +19,48 @@ CACHE=WORKSPACE/".cache/celverus-deploy"
 GITHUB="https://github.com/EchudeT/CelVerus.git"
 HOST="jfeng@10.249.44.170"
 REMOTE="/data1/jfeng/CodeVerify"
-SSH=["ssh","-o","IdentitiesOnly=yes","-i",str(Path.home()/".ssh/id_rsa"),HOST]
-SCP=["scp","-o","IdentitiesOnly=yes","-i",str(Path.home()/".ssh/id_rsa")]
+def client(name):
+    if os.name=="nt":
+        native=Path(os.environ["SystemRoot"])/"System32/OpenSSH"/(name+".exe")
+        if native.is_file():
+            return str(native)
+    return shutil.which(name) or name
+
+
+OPTIONS=["-o","ConnectTimeout=12","-o","ServerAliveInterval=15","-o","ServerAliveCountMax=3",
+         "-o","IdentitiesOnly=yes","-i",str(Path.home()/".ssh/id_rsa")]
+SSH=[client("ssh"),*OPTIONS,HOST]
+SCP=[client("scp"),*OPTIONS]
+
+
+def transport(args,*,check=False,capture_output=False,**kw):
+    # Each retried remote operation is a probe, guarded install or locked start.
+    transient=("kex_exchange_identification","connection closed","connection reset",
+               "connection timed out","broken pipe","timeout, server","connection refused")
+    for attempt,delay in enumerate((3,8,20,0),1):
+        p=subprocess.run(args,stdout=subprocess.PIPE if capture_output else None,stderr=subprocess.PIPE,**kw)
+        detail=p.stderr.decode(errors="replace").strip()
+        if p.returncode==0:
+            return p
+        if not any(s in detail.lower() for s in transient):
+            break
+        if not delay:
+            break
+        print(f"SSH connection interrupted ({attempt}/4). Retrying in {delay}s. {detail}",file=sys.stderr,flush=True)
+        time.sleep(delay)
+    if check or p.returncode==255 or (args[0]==SCP[0] and p.returncode):
+        raise SystemExit(f"SSH transfer/command stopped (exit {p.returncode}). {detail}")
+    return p
+
+
+def destination():
+    marker=CACHE/"active-run.txt"
+    if marker.exists():
+        revision=marker.read_text().strip()
+        if len(revision)==12 and all(c in "0123456789abcdef" for c in revision):
+            return f"{REMOTE}/runs/{revision}"
+    rev=git("rev-parse","--short=12","HEAD",capture_output=True,text=True,check=True).stdout.strip()
+    return f"{REMOTE}/runs/{rev}"
 
 
 def git(*args,**kw):
@@ -57,23 +101,35 @@ def api():
 
 
 def remote(cmd,**kw):
-    return subprocess.run([*SSH,cmd],**kw)
+    return transport([*SSH,cmd],**kw)
+
+
+def start(dest, mode, credentials):
+    request=uuid.uuid4().hex
+    remote(f"cd {dest}/project && python3 remote/start.py {mode} {request}",input=credentials,check=True)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare",action="store_true",help="build local artifacts without SSH or model requests")
+    parser.add_argument("--check-ssh",action="store_true",help="only test the deployment client's SSH login and directory access")
     args=parser.parse_args()
+    if args.check_ssh:
+        print(f"SSH client: {SSH[0]}",flush=True)
+        remote(f"cd {REMOTE} && test -w . && pwd",check=True)
+        return
     CACHE.mkdir(parents=True,exist_ok=True)
     rev=git("rev-parse","HEAD",capture_output=True,text=True,check=True).stdout.strip()
     archive=assets()
     bundle=CACHE/f"{rev}.bundle"
-    git("bundle","create",str(bundle),"main",check=True)
+    if not bundle.exists():
+        git("bundle","create",str(bundle),"main",check=True)
     print(f"Prepared {rev[:12]}, shared assets {archive.stat().st_size/2**20:.1f} MiB.",flush=True)
     if args.prepare:
         return
     credentials=api()
     dest=f"{REMOTE}/runs/{rev[:12]}"
+    print(f"SSH client: {SSH[0]}   Target: {HOST}",flush=True)
     remote(f"set -eu; cd {REMOTE}; test -w .; umask 077; mkdir -p {dest}",check=True)
     # A normal non-forced push preserves any pre-existing remote history.
     pushed=git("push","-u","origin","main").returncode==0
@@ -81,15 +137,16 @@ def main():
     if check.returncode:
         cloned=False
         if pushed:
-            cloned=remote(f"cd {dest} && GIT_TERMINAL_PROMPT=0 git clone --branch main {GITHUB} project && git -C project checkout --detach {rev}").returncode==0
+            cloned=remote(f"cd {dest} && (test -d project/.git || GIT_TERMINAL_PROMPT=0 git clone --branch main {GITHUB} project) && git -C project checkout --detach {rev}").returncode==0
         if not cloned:
-            subprocess.run([*SCP,str(bundle),f"{HOST}:{dest}/project.bundle"],check=True)
-            remote(f"cd {dest} && git clone --branch main project.bundle project && git -C project checkout --detach {rev}",check=True)
+            transport([*SCP,str(bundle),f"{HOST}:{dest}/project.bundle"],check=True)
+            remote(f"cd {dest} && (test -d project/.git || git clone --branch main project.bundle project) && git -C project fetch ./../project.bundle main && git -C project checkout --detach {rev}",check=True)
     remote(f'test "$(git -C {dest}/project rev-parse HEAD)" = {rev}',check=True)
     if remote(f"test -s {dest}/assets.tar.gz",capture_output=True).returncode:
-        subprocess.run([*SCP,str(archive),f"{HOST}:{dest}/assets.tar.gz.partial"],check=True)
-        remote(f"mv {dest}/assets.tar.gz.partial {dest}/assets.tar.gz",check=True)
-    remote(f"cd {dest}/project && python3 remote/start.py",input=credentials,check=True)
+        transport([*SCP,str(archive),f"{HOST}:{dest}/assets.tar.gz.partial"],check=True)
+        remote(f"test -s {dest}/assets.tar.gz || mv {dest}/assets.tar.gz.partial {dest}/assets.tar.gz",check=True)
+    (CACHE/"active-run.txt").write_text(rev[:12])
+    start(dest,"pending",credentials)
     print("Server log command:\ntail -f "+dest+"/runtime/batch.log")
     print("GitHub push:", "successful" if pushed else "pending; server received the local commit")
 
