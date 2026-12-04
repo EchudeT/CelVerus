@@ -139,6 +139,9 @@ def main():
         rev=published.read_text().strip()
         if len(rev)!=40 or any(c not in "0123456789abcdef" for c in rev):
             raise SystemExit("Invalid release record. Run --push-only again.")
+        current=git("rev-parse","refs/heads/main",capture_output=True,text=True,check=True).stdout.strip()
+        if current!=rev:
+            raise SystemExit("The last published revision differs from local main. Run --push-only before --ssh-only.")
     else:
         rev=git("rev-parse","refs/heads/main",capture_output=True,text=True,check=True).stdout.strip()
     bundle=CACHE/f"{rev}.bundle"

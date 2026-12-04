@@ -39,10 +39,10 @@ def verify_args(bench):
     return args
 
 
-def verify(bench, crate, extra=()):
+def verify(bench, crate, extra=(), *, timeout=240):
     _, verus = paths(bench)
     cmd = [str(verus/"verus"), *verify_args(bench), *extra, "src/lib.rs"]
-    return subprocess.run(cmd,cwd=crate,capture_output=True,text=True,timeout=240)
+    return subprocess.run(cmd,cwd=crate,capture_output=True,text=True,timeout=timeout)
 
 
 def locate(raw, task, *, shifted=False):

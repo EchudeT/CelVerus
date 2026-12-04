@@ -160,7 +160,10 @@ def verusage(task,bench,crate,src,meter):
         src.write_bytes(baseline[:hole.start_byte]+body+baseline[hole.end_byte:])
         try:
             extra=["--output-json","--error-format=json"] if "--output-json" in cmd else []
-            q=verify(bench,crate,extra)
+            if "--multiple-errors" in cmd:
+                idx=cmd.index("--multiple-errors")
+                extra.extend(cmd[idx:idx+2])
+            q=verify(bench,crate,extra,timeout=kw.get("timeout",90))
             q.stderr=q.stderr.replace('"file_name":"'+task["file"]+'"','"file_name":"'+str(tmp)+'"')
             return q
         finally:
