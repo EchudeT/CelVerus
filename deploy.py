@@ -111,19 +111,44 @@ def start(dest, mode, credentials):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare",action="store_true",help="build local artifacts without SSH or model requests")
-    parser.add_argument("--check-ssh",action="store_true",help="only test the deployment client's SSH login and directory access")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare",action="store_true",help="build local artifacts without SSH or model requests")
+    mode.add_argument("--check-ssh",action="store_true",help="only test the deployment client's SSH login and directory access")
+    mode.add_argument("--push-only",action="store_true",help="publish main to GitHub and save that revision for SSH deployment")
+    mode.add_argument("--ssh-only",action="store_true",help="deploy the saved GitHub revision over SSH")
     args=parser.parse_args()
     if args.check_ssh:
         print(f"SSH client: {SSH[0]}",flush=True)
         remote(f"cd {REMOTE} && test -w . && pwd",check=True)
         return
     CACHE.mkdir(parents=True,exist_ok=True)
-    rev=git("rev-parse","HEAD",capture_output=True,text=True,check=True).stdout.strip()
-    archive=assets()
+    published=CACHE/"github-main.txt"
+    if args.ssh_only:
+        if not published.exists():
+            raise SystemExit("Run --push-only with the VPN connected first.")
+        rev=published.read_text().strip()
+        if len(rev)!=40 or any(c not in "0123456789abcdef" for c in rev):
+            raise SystemExit("Invalid release record. Run --push-only again.")
+    else:
+        rev=git("rev-parse","refs/heads/main",capture_output=True,text=True,check=True).stdout.strip()
     bundle=CACHE/f"{rev}.bundle"
     if not bundle.exists():
+        if args.ssh_only:
+            raise SystemExit("Local release bundle missing. Run --push-only again.")
         git("bundle","create",str(bundle),"main",check=True)
+    pushed=args.ssh_only
+    if not args.ssh_only and not args.prepare:
+        pushed=git("push","origin",f"{rev}:refs/heads/main").returncode==0
+        if pushed:
+            with tempfile.NamedTemporaryFile(dir=CACHE,mode="w",delete=False) as receipt:
+                receipt.write(rev)
+            os.replace(receipt.name,published)
+            print(f"Published {rev[:12]} to GitHub.",flush=True)
+        if args.push_only:
+            if not pushed:
+                raise SystemExit("GitHub push failed. Check Git credentials and retry --push-only.")
+            return
+    archive=assets()
     print(f"Prepared {rev[:12]}, shared assets {archive.stat().st_size/2**20:.1f} MiB.",flush=True)
     if args.prepare:
         return
@@ -131,8 +156,6 @@ def main():
     dest=f"{REMOTE}/runs/{rev[:12]}"
     print(f"SSH client: {SSH[0]}   Target: {HOST}",flush=True)
     remote(f"set -eu; cd {REMOTE}; test -w .; umask 077; mkdir -p {dest}",check=True)
-    # A normal non-forced push preserves any pre-existing remote history.
-    pushed=git("push","-u","origin","main").returncode==0
     check=remote(f"test -d {dest}/project/.git",capture_output=True)
     if check.returncode:
         cloned=False

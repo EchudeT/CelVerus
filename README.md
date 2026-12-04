@@ -24,6 +24,8 @@ The launcher tries a normal push to the configured GitHub origin. It uses a Git 
 
 | 命令 | 用途 |
 |---|---|
+| `python deploy.py --push-only` | 开 VPN 时推送 main 到 GitHub，成功后记录提交并退出。 |
+| `python deploy.py --ssh-only` | 关 VPN 后通过 SSH 部署上一步记录的提交，并启动实验。 |
 | `python deploy.py` | 上传当前提交，在指定目录后台启动。 |
 | `python progress.py --watch` | 每 30 秒显示运行阶段、当前任务，以及各组总数、已记录、通过、未证出和异常数量。Ctrl+C 结束本地观察。 |
 | `python compare.py` | 按 benchmark 比较三组都有有效结果的同一批题。给出通过数、配对胜负、请求、token、费用和时间，并列出各组已记录任务的总支出。 |
