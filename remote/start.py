@@ -41,7 +41,7 @@ def main():
         env=dict(os.environ,CEL_API_BASE=credentials["base"],CEL_API_KEY=credentials["key"],
                  CEL_BATCH_LOCK_FD=str(lock.fileno()),PYTHONUNBUFFERED="1")
         with (DATA/"batch.log").open("ab") as log:
-            proc=subprocess.Popen([sys.executable,__file__,"--worker",mode],cwd=DATA,env=env,
+            proc=subprocess.Popen([sys.executable,str(ROOT/"remote/start.py"),"--worker",mode],cwd=DATA,env=env,
                                   stdout=log,stderr=log,stdin=subprocess.DEVNULL,start_new_session=True,
                                   pass_fds=(lock.fileno(),))
         marker.write_text(str(proc.pid))

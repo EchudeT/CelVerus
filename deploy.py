@@ -106,7 +106,7 @@ def remote(cmd,**kw):
 
 def start(dest, mode, credentials):
     request=uuid.uuid4().hex
-    remote(f"cd {dest}/project && python3 remote/start.py {mode} {request}",input=credentials,check=True)
+    remote(f"python3 {dest}/project/remote/start.py {mode} {request}",input=credentials,check=True)
 
 
 def main():
