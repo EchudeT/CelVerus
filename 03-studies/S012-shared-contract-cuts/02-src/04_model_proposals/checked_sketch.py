@@ -4,7 +4,7 @@
 def obligations(verdict):
     errors = verdict["errors"]
     kinds = [error.partition(" | ")[0] for error in errors]
-    if kinds and all(kind in {"assertion failed", "precondition not satisfied",
+    if kinds and all(kind in {"assertion failed", "bitvector assertion not satisfied", "precondition not satisfied",
                               "postcondition not satisfied"} for kind in kinds):
         return kinds
     return ()

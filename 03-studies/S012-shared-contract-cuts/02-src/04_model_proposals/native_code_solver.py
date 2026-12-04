@@ -53,6 +53,7 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
     checked = {}
     seen_diagnostics = set()
     checked_draft = (body,diagnostics) if sketches and obligations(verdict) else None
+    best_open_count = len(set(verdict["errors"])) if checked_draft else None
     stalled = 0
     for query in range(max_calls):
         remaining = int(deadline - monotonic())
@@ -60,7 +61,11 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
             break
         final = query+1==max_calls or stalled>=2
         task.last_submission = final
-        prompt = task.prompt(body, "", diagnostics, reads, history).replace("Verus 2025.11", "Verus")
+        if final and stalled>=2:
+            prompt=task.edit_prompt(body,"",diagnostics,reads,history)
+        else:
+            prompt=task.prompt(body,"",diagnostics,reads,history)
+        prompt=prompt.replace("Verus 2025.11", "Verus")
         prompt += "\nEdit only the target body. Preserve the declared signature, measure and executable statements."
         if not body.strip():
             prompt += "\nThe target body is empty. Put proof statements directly in a body fence."
@@ -126,20 +131,29 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
         if reports:
             body, errors, is_proof, fresh = min(reports,key=lambda r:(not r[2],len(r[1]) or 100,not r[3]))
             diagnostics = "\n".join(errors[:5]) or "Candidate did not verify."
-            advanced = fresh and (is_proof or checked_draft is None)
+            open_count=len(set(errors))
+            # A new spelling of a failing assertion, or another retrieved
+            # declaration, does not establish a proof obligation.
+            advanced = is_proof and (best_open_count is None or open_count<best_open_count)
+            if best_open_count is None and not is_proof:
+                advanced = fresh and len(seen_diagnostics)==1
             if is_proof:
-                checked_draft = body, diagnostics
+                if best_open_count is None or open_count<=best_open_count:
+                    best_open_count=open_count
+                    checked_draft = body, diagnostics
+                else:
+                    body,open_goals = checked_draft
+                    diagnostics = open_goals+"\nLast rejected edit: "+diagnostics
             elif checked_draft is not None:
                 body,open_goals = checked_draft
                 diagnostics = open_goals+"\nLast rejected edit: "+diagnostics
-        if final:
+        if final and (query+1==max_calls or not advanced or not is_proof):
             if stalled>=2:
                 row["stop"]="repeated_native_diagnostics"
             break
         previous_reads = reads
         reads = task.resolve(queries, diagnostics)
-        new_read = queries and bool(set(reads.split("\n\n")) - set(previous_reads.split("\n\n")))
-        if advanced or new_read:
+        if advanced:
             stalled = 0
         else:
             stalled += 1
