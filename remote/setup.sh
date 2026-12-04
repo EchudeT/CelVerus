@@ -21,7 +21,7 @@ checkout https://github.com/rikosellic/verus-mathspec-bench.git mathspec c6fbb0c
 checkout https://github.com/asterinas/vostd.git vostd bf72a0aaa77fff4187cd28e519f3299f77d129be
 mkdir -p vostd/tools
 checkout https://github.com/asterinas/verus.git vostd/tools/verus 094174fbf257e9c568e3c01f84e8f09887cd2841
-for patch in "$root/04-baseline/kverus/patches/task-local-verus-diagnostics.patch"; do
+for patch in "$root/04-baseline/kverus/patches/"{task-local-verus-diagnostics,bound-error-window}.patch; do
     if ! git -C KVerus apply --reverse --check "$patch" 2>/dev/null; then git -C KVerus apply "$patch"; fi
 done
 if [ ! -x "$CARGO_HOME/bin/rustup" ]; then

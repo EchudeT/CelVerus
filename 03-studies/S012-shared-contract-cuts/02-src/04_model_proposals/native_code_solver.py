@@ -14,7 +14,7 @@ def final_candidate_prompt(prompt):
 
 def complete(repository, target, sketches, check_body, *, model, deadline, max_calls=8,
              output_limit=8000, request_timeout=150, temperature=None, transport_attempts=1,
-             prefer_checked=False, api_client=None):
+             prefer_checked=False, api_client=None, record_seed=None):
     catalog = repository.catalog
     view = SimpleNamespace(cat=catalog, target=target, raw=catalog.modules[target.file])
     task = dialogue.Task(view)
@@ -27,6 +27,8 @@ def complete(repository, target, sketches, check_body, *, model, deadline, max_c
             len(pair[0]["body"])))
         body = draft["body"].strip()[1:-1].strip()
         diagnostics = "\n".join(verdict["errors"][:4]) or diagnostics
+    if record_seed is not None:
+        record_seed(draft["body"] if sketches else "{"+body+"}")
     api = model_api() if api_client is None else api_client
     rounds, reads, history = [], "", ""
     requested_local_edit = False

@@ -6,7 +6,9 @@ CelVerus searches visible Verus contracts for proof steps, proposes proof bodies
 
 The queue runs CelVerus, the official KVerus function-level prover (eb08a42f), and Microsoft's VeruSAGE agent (828bf018). The target lists contain the 104 MathSpec proof functions and the 114 active CortenMM proof functions in the existing development panel. Each target retains its original signature and surrounding code. Each method gets one attempt, 1,800 seconds including replay, and USD 0.10 with gpt-6.1-terra/low. Input, cached input, and output are priced at USD 1.00, 0.05, and 5.00 per million tokens. The batch records missing usage separately and retains the corresponding fee reservation.
 
-CelVerus uses the native repository contract search, interval induction generator and local edit dialogue in submit mode. KVerus indexes the masked crate with PromeX and uses the existing Nomic embedding model and vstd index. VeruSAGE receives the masked target module, with each proof candidate projected into the original crate for verifier feedback. The common evaluator transplants only the generated target body into a pristine checkout. Each task has its own receipt, proof and replay summary.
+CelVerus indexes contracts and spec definitions with executable and proof bodies erased. It checks the empty body, contract chains, interval induction, arithmetic decision procedures, marginal postcondition coverage, induction frames and contract-derived recurrence steps. Branch probes can isolate an induction obligation or certify a sufficient consumer premise and its scalar boundary. The model completes a local branch or edits a checked draft. Diagnostic checks use a task copy. Acceptance requires replay of the proposed body in the original crate with the original contract. Successful attempts retain the program skeleton (`seed.rs`), proof (`proved.rs`), generation stage and retained lexical token counts. Comparison sums retained and final tokens across successful targets, excluding the outer braces.
+
+KVerus indexes the masked crate with PromeX and uses the Nomic embedding model and vstd index. We apply two integration patches to the pinned KVerus source. One resolves Verus diagnostics within the task copy, the other clips the function-level refiner's ten-line diagnostic window to the file boundaries. VeruSAGE receives the masked target module, with each proof candidate projected into the original crate for verifier feedback. The common evaluator transplants only the generated target body into a pristine checkout.
 
 On the Windows research workstation, run the following in the PowerShell session with the working SSH identity and GitHub credentials.
 
@@ -24,6 +26,7 @@ The launcher tries a normal push to the configured GitHub origin. It uses a Git 
 
 | 命令 | 用途 |
 |---|---|
+| `python deploy.py --stop` | 停止上次部署的队列及其子进程，保留该次运行的日志、费用和回执。 |
 | `python deploy.py --push-only` | 开 VPN 时推送 main 到 GitHub，成功后记录提交并退出。 |
 | `python deploy.py --ssh-only` | 关 VPN 后通过 SSH 部署上一步记录的提交，并启动实验。 |
 | `python deploy.py` | 上传当前提交，在指定目录后台启动。 |
@@ -32,5 +35,7 @@ The launcher tries a normal push to the configured GitHub origin. It uses a Git 
 | `python progress.py --errors` | 查看异常的方法、题号、原因、日志位置及剩余预算是否允许续跑。 |
 | `python resume.py` | 完成待运行任务，并在各题剩余预算内重试异常或中断的任务。 |
 | `python resume.py --failed-only` | 只补跑异常或中断的方法与题目组合。 |
+
+新提交使用独立运行目录。切换版本时，部署器在启动新队列前停止上一次部署的队列。新版本的成绩和费用从零开始统计。
 
 单题异常会落盘，队列继续下一项。整批结束时，异常汇总写入该次运行的 `runtime/failed-tasks.json`。每次尝试的日志、时间和用量回执独立保存在任务目录下，续跑时累计核算。正常结束但未证出、达到时间或费用上限的任务保留原成绩。首次依赖安装及原仓预检的错误记录在 `runtime/batch.log`。启动时的锁防止对同一批次重复发起任务。

@@ -1,6 +1,7 @@
 """One generation arm on one masked target; all verdicts use the pristine crate."""
 import json
 import os
+import re
 from pathlib import Path
 import shlex
 import shutil
@@ -12,37 +13,70 @@ from types import SimpleNamespace
 from common import CAP, DATA, MODEL, ROOT, CapReached, Meter, changed_body, locate, paths, verify, verify_args, write
 
 
+def contract_source(parser,raw):
+    """Retain contracts and spec definitions at original byte offsets for search and prompts."""
+    data=bytearray(raw)
+    def blank(lo,hi):
+        data[lo:hi]=re.sub(rb"[^\r\n]",b" ",raw[lo:hi])
+    def visit(n):
+        if n.type in ("line_comment","block_comment"):
+            blank(n.start_byte,n.end_byte)
+            return
+        if n.type=="function_item":
+            body=n.child_by_field_name("body")
+            if body:
+                head=re.sub(rb"//[^\n]*|/\*.*?\*/",b" ",raw[n.start_byte:body.start_byte],flags=re.S)
+                if not re.search(rb"\bspec\s+fn\b",head):
+                    blank(body.start_byte+1,body.end_byte-1)
+                    for child in n.named_children:
+                        if child!=body:
+                            visit(child)
+                    return
+        for child in n.named_children:
+            visit(child)
+    visit(parser.parse(raw).root_node)
+    return bytes(data)
+
+
 def ours(task, bench, crate, masked, submit, meter, deadline):
-    from repository_derivation_trial import Catalog, Repository, menus
-    from native_code_solver import complete
-    from interval_closure import plans
-    modules={p.relative_to(crate).as_posix():p.read_bytes() for p in (crate/"src").rglob("*.rs")}
-    _, bundle = paths(bench)
-    library = bundle/"vstd" if bench=="mathspec" else DATA/"vostd/tools/verus/source/vstd"
+    from repository_derivation_trial import Catalog, Repository
+    from path_induction import rep
+    from synthesis import solve
+    parser=rep.syntax()
+    modules={p.relative_to(crate).as_posix():contract_source(parser,p.read_bytes()) for p in sorted((crate/"src").rglob("*.rs"))}
+    base,bundle = paths(bench)
+    library = bundle/"vstd" if bench=="mathspec" else base.parent/"tools/verus/source/vstd"
     catalog=Catalog.from_sources(modules,library,repo=bench)
     repo=Repository(catalog)
     decl=catalog.target_by_pos[task["file"],task["line"],task["name"]]
-    sketches=[]
-    seen=set()
-    def check(body):
-        return submit(body.encode())
-    if check("{}")["passed"]:
-        return
-    for depth in (1,4):
-        for option in menus(repo,decl,depth)[0][:3]:
-            body=option["body"]
-            if body in seen:
-                continue
-            seen.add(body)
-            verdict=check(body)
-            if verdict["passed"]:
-                return
-            sketches.append((option,verdict))
-    for variant in plans(catalog,decl):
-        if check(variant.body)["passed"]:
-            return
-    _, rounds=complete(repo,decl,sketches,check,model=MODEL,deadline=deadline,api_client=meter)
-    write(Path.cwd()/"dialogue.json",rounds)
+    src=crate/task["file"]
+    scope=["--verify-only-module","::".join(decl.module)] if decl.module else ["--verify-root"]
+    def probe(source):
+        start=time.monotonic()
+        src.write_bytes(source)
+        try:
+            q=verify(bench,crate,[*scope,"--verify-function","*"+decl.name,
+                                  "--multiple-errors","6","--error-format=json"])
+            return dict(diagnostic(q),seconds=time.monotonic()-start)
+        finally:
+            src.write_bytes(masked)
+    solve(repo,decl,masked,probe,submit,meter,deadline,Path.cwd())
+
+
+def diagnostic(q):
+    errors=[]
+    for line in q.stderr.splitlines():
+        if line.startswith("{"):
+            d=json.loads(line)
+            if d.get("level")=="error" and not d["message"].startswith("aborting"):
+                spans=[(s["file_name"],s["line_start"],[v["text"].strip() for v in s["text"]])
+                       for s in d.get("spans",[]) if s["is_primary"]]
+                errors.append(dict(message=d["message"],spans=spans))
+    verified=q.returncode==0 and bool(re.search(r"\b[1-9]\d* verified, 0 errors",q.stdout))
+    if not verified and not errors and not re.search(r"\d+ verified, \d+ errors",q.stdout):
+        if "bitvector_to_air.rs" not in q.stderr:
+            raise RuntimeError("Verifier did not return a verdict: "+q.stderr[-700:])
+    return dict(verified=verified,errors=errors,summary=q.stdout.strip(),seconds=0)
 
 
 def kverus(task,bench,crate,src,meter):
@@ -190,22 +224,22 @@ def job(arm,bench,index,home):
         if changed_body(dest.read_bytes(),task)!=body:
             return dict(passed=False,errors=["target boundary mismatch"])
         q=verify(bench,replay,["--error-format=json"])
-        import re
-        ok=q.returncode==0 and bool(re.search(r"\b[1-9]\d* verified, 0 errors",q.stdout))
-        errors=[]
-        for line in q.stderr.splitlines():
-            if line.startswith("{"):
-                d=json.loads(line)
-                if d.get("level")=="error":
-                    notes=[l["text"].strip() for s in d.get("spans",[]) if s.get("is_primary") for l in s.get("text",[])]
-                    errors.append(d["message"]+" | "+" ".join(notes)[:300])
+        native=diagnostic(q)
+        ok=native["verified"]
+        errors=[d["message"]+" | "+" ".join(l for _,_,lines in d["spans"] for l in lines)[:300]
+                for d in native["errors"]]
         if ok:
             (home/"proved.rs").write_bytes(body)
             write(home/"verified.json",dict(task=task["id"],summary=q.stdout.strip()))
-        return dict(passed=ok,errors=errors[:5] or [q.stderr[-600:]])
+        return dict(passed=ok,errors=errors[:5] or [q.stderr[-600:]],details=native["errors"])
     try:
         if arm=="ours":
             ours(task,bench,crate,masked,submit,meter,time.monotonic()+1800)
+            if (home/"verified.json").exists():
+                from provenance import counts
+                origin=json.loads((home/"route.json").read_bytes())
+                write(home/"provenance.json",dict(**origin,**counts((home/"seed.rs").read_bytes(),
+                                                                    (home/"proved.rs").read_bytes())))
         elif arm=="kverus":
             kverus(task,bench,crate,src,meter)
             submit(changed_body(src.read_bytes(),task,masked))

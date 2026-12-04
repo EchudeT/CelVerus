@@ -108,6 +108,12 @@ def compare():
             wins=sum(table["ours"][i]["passed"] and not table[baseline][i]["passed"] for i in paired)
             losses=sum(table[baseline][i]["passed"] and not table["ours"][i]["passed"] for i in paired)
             print(f"ours vs {baseline}: ours only {wins}, baseline only {losses}")
+        origins=[r["provenance"] for r in table["ours"].values() if r.get("passed") and "provenance" in r]
+        retained=sum(r["retained_tokens"] for r in origins)
+        final=sum(r["proof_tokens"] for r in origins)
+        share=f"{100*retained/final:.2f}%" if final else "n/a"
+        print(f"CelVerus skeleton across all scored successes: {retained}/{final} proof tokens ({share}), "
+              f"{len(origins)}/{sum(r['passed'] for r in table['ours'].values())} proofs with provenance.")
         print("All recorded work, including exceptional and unpaired tasks:")
         for arm,rows in table.items():
             print(f"  {arm}: {sum(r['passed'] for r in rows.values())}/{len(tasks)} confirmed, "

@@ -1,0 +1,11 @@
+diff --git a/src/refiner/refiner.py b/src/refiner/refiner.py
+--- a/src/refiner/refiner.py
++++ b/src/refiner/refiner.py
+@@ -260,5 +260,5 @@
+-                        start_pos.line -= 10
++                        start_pos.line = max(1, start_pos.line - 10)
+                         start_pos.set_to_start_of_line()
+                         end_pos = err.file_pos.copy()
+-                        end_pos.line += 10
++                        end_pos.line = min(len(end_pos.lines_length), end_pos.line + 10)
+                         end_pos.set_to_end_of_line()

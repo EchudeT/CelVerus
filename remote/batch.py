@@ -61,6 +61,8 @@ def account(attempt, elapsed, code, failure=None):
         if not result["passed"] and usage and "input" not in usage[-1]:
             result.update(stop="error",reason="last model request ended without a usage receipt")
     result["log"]=str(attempt/"worker.log")
+    if result["passed"] and (attempt/"provenance.json").exists():
+        result["provenance"]=read(attempt/"provenance.json")
     write(attempt/"attempt.json",result)
     return result
 
@@ -84,6 +86,8 @@ def aggregate(records, arm, bench, task):
     for key in ("seconds","requests","usd","charged_or_reserved_usd","input","output","cached","missing_usage"):
         row[key]=round(sum(r.get(key,0) for r in records),8)
     row["passed"]=bool(latest["passed"] and row["seconds"]<=SEC and row["charged_or_reserved_usd"]<=0.10000000001)
+    if row["passed"] and "provenance" in latest:
+        row["provenance"]=latest["provenance"]
     return row
 
 

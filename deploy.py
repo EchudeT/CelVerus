@@ -120,9 +120,13 @@ def main():
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare",action="store_true",help="build local artifacts without SSH or model requests")
     mode.add_argument("--check-ssh",action="store_true",help="only test the deployment client's SSH login and directory access")
+    mode.add_argument("--stop",action="store_true",help="stop the last deployed queue and preserve its receipts")
     mode.add_argument("--push-only",action="store_true",help="publish main to GitHub and save that revision for SSH deployment")
     mode.add_argument("--ssh-only",action="store_true",help="deploy the saved GitHub revision over SSH")
     args=parser.parse_args()
+    if args.stop:
+        remote(f"python3 - {destination()}/project",input=(ROOT/"remote/stop.py").read_bytes(),check=True)
+        return
     if args.check_ssh:
         print(f"SSH client: {SSH[0]}",flush=True)
         remote(f"cd {REMOTE} && test -w . && pwd",check=True)
@@ -174,6 +178,8 @@ def main():
     if remote(f"test -s {dest}/assets.tar.gz",capture_output=True).returncode:
         transport([*SCP,str(archive),f"{HOST}:{dest}/assets.tar.gz.partial"],check=True)
         remote(f"test -s {dest}/assets.tar.gz || mv {dest}/assets.tar.gz.partial {dest}/assets.tar.gz",check=True)
+    if (CACHE/"active-run.txt").is_file() and destination()!=dest:
+        remote(f"python3 - {destination()}/project",input=(ROOT/"remote/stop.py").read_bytes(),check=True)
     (CACHE/"active-run.txt").write_text(rev[:12])
     start(dest,"pending",credentials)
     print("Server log command:\ntail -f "+dest+"/runtime/batch.log")
